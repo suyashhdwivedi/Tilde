@@ -1,0 +1,20 @@
+# Build outputs
+/outputs/
+node_modules/
+
+# Generated desktop files
+/src/desktop/Chapters.txt
+/src/desktop/Notices.txt
+/src/desktop/desktop.html
+/src/desktop/Tilde.exe
+/src/desktop/ico-check.png
+/src/desktop/Project.txt
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Operating system files
+.DS_Store
+Thumbs.db
