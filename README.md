@@ -85,3 +85,13 @@ When **Settings → Fetch new passages** is enabled, the app requests selected S
 - The Windows build uses three Microsoft WebView2 SDK 1.0.4402.50 libraries. The required binaries and their license and notices are included under `src/desktop/sdk`. The installed WebView2 Runtime is separate.
 - The build reuses the included `src/desktop/tilde.ico`. To regenerate it after editing the SVG favicon, install Chrome and the optional `playwright-core` package. From the project root run `node src/build.cjs`, then `node src/desktop/package.cjs --refresh-icon`, then rebuild the Windows app.
 - Compiling again can change executable metadata. The web bundle and packaged desktop resources can be compared independently.
+## Author
+
+Developed by [Suyash Dwivedi](https://github.com/suyashhdwivedi).
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
+If you find ~tilde useful or build something with it,
+a mention or a star on GitHub is always appreciated.
