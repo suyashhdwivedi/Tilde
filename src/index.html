@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#f7f4ee">
-  <title>~tilde — Typing practice</title>
+  <meta name="application-name" content="~tilde 2.0">
+  <title>~tilde 2.0 — Typing practice</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f4ee'/%3E%3Cpath d='M10 36C24 8 40 56 54 28' stroke='%23c76f4a' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
 /* STYLE */
@@ -16,6 +17,7 @@
 </head>
 <body>
   <main id="welcome" aria-labelledby="welcome-title">
+    <button id="sign-in" class="profile-link" aria-haspopup="dialog">Sign in</button>
     <div class="welcome-content">
       <div class="welcome-logo">
         <span class="sr">~tilde</span>
@@ -29,6 +31,7 @@
         <button id="start-practice" class="launch start">Start practicing<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v10H4m6-6-6 6 6 6"/></svg></button>
         <button id="tune-settings" class="launch tune" aria-haspopup="dialog" aria-controls="settings">Tune settings<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.8 6.2-3-.8-2.6 4.3 2.2 2.1v.4l-2.2 2.1 2.6 4.3 3-.8.5.3.7 2.9h4.9l.7-2.9.5-.3 3 .8 2.5-4.3-2.2-2.1v-.4l2.2-2.1-2.5-4.3-3 .8-.5-.3-.7-2.9H10l-.7 2.9z"/><circle cx="12.4" cy="12" r="3"/></svg></button>
       </div>
+      <!-- SITE LINKS -->
     </div>
   </main>
   <div class="page" id="page" hidden>
@@ -46,6 +49,7 @@
     </header>
     <main id="test" aria-label="Typing test">
       <section class="workspace" id="workspace">
+        <div id="focus-label" hidden>focus practice</div>
         <div class="metrics" role="group" aria-label="Live statistics">
           <span id="counter" title="Submitted words plus a fully matched current word in untimed modes"></span>
           <span class="speed" title="Correct characters, including spaces, divided by five per minute"><span id="wpm">0</span> wpm</span>
@@ -102,6 +106,7 @@
           <figcaption>words per minute</figcaption>
           <svg id="chart" role="img" aria-label="Words per minute over time"></svg>
         </figure>
+        <section id="coach" aria-label="Typing coach"></section>
         <div class="actions reveal">
           <button class="pill" id="new-test" aria-keyshortcuts="Shift+Enter"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1.3 6.5M3 3v5h5"/></svg>restart</button>
           <button class="pill" id="retry">retry text</button>
@@ -129,6 +134,7 @@
             <button data-filter="all" aria-pressed="true">all</button>
             <button data-filter="time" aria-pressed="false">time</button>
             <button data-filter="words" aria-pressed="false">words</button>
+            <button data-filter="focus" aria-pressed="false">focus</button>
             <button data-filter="quote" aria-pressed="false">quote</button>
             <button data-filter="zen" aria-pressed="false">zen</button>
           </div>
@@ -156,9 +162,10 @@
             <div><strong id="total-time"></strong>time typed</div>
           </div>
           <div id="trend" hidden>
-            <div class="chart-caption"><span id="trend-label"></span><span id="trend-high"></span></div>
-            <svg id="trend-chart" role="img" aria-labelledby="trend-label"></svg>
+            <div class="chart-caption"><label class="log-select"><select id="trend-type" aria-label="Progress metric"><option value="wpm">wpm</option><option value="accuracy">accuracy</option></select></label><span id="trend-label"></span><span id="trend-high"></span></div>
+            <svg id="trend-chart" role="img" aria-describedby="trend-label"></svg>
           </div>
+          <details id="insights"><summary>practice insights</summary><div class="insight-grid"><div id="activity"></div><div id="key-history"></div></div></details>
           <div class="log-grid log-labels" aria-hidden="true">
             <span>date</span><span>test</span><span>wpm</span><span>accuracy</span><span>errors</span><span></span>
           </div>
@@ -170,7 +177,7 @@
           </nav>
         </div>
         <div class="log-foot">
-          <span>Saved in this browser on this device.</span>
+          <span id="storage-note">Saved in this browser on this device.</span>
           <button id="log-export" hidden title="Download the filtered lessons as CSV">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3"/></svg>export CSV
           </button>
@@ -201,12 +208,14 @@
     </div>
   </dialog>
 
+  <!-- ACCOUNT -->
   <dialog id="settings" aria-labelledby="settings-title">
     <div class="sheet">
       <div class="sheet-head">
-        <h1 id="settings-title">settings</h1>
+        <h1 id="settings-title">settings <small class="version">v2.0</small></h1>
         <button class="icon" id="settings-close" aria-label="Close settings" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
+      <button id="settings-account" class="profile-link" aria-haspopup="dialog">Sign in to sync</button>
       <div class="section">
         <div class="section-title">theme <span id="theme-name"></span></div>
         <div id="themes" class="palette" role="group" aria-label="Choose theme"></div>
@@ -226,9 +235,9 @@
         <button role="switch" aria-checked="true" id="toggle-keyboard">virtual keyboard<span></span></button>
         <button role="switch" aria-checked="false" id="toggle-sound">sound effects<span></span></button>
         <div class="library-setting">
-          <button role="switch" aria-checked="true" id="toggle-online" title="Download book chapters in the background. Your typing and scores stay on this device." aria-describedby="online-hint privacy-hint">fetch new passages<span></span></button>
+          <button role="switch" aria-checked="true" id="toggle-online" title="Download book chapters in the background. Guest history stays on this device." aria-describedby="online-hint privacy-hint">fetch new passages<span></span></button>
           <div id="online-hint">Standard Ebooks via GitHub · <span id="book-status" role="status"></span></div>
-          <div class="sr" id="privacy-hint">Downloads chapters while the app is open. Saved texts work offline. Your typing and scores stay on this device.</div>
+          <div class="sr" id="privacy-hint">Downloads chapters while the app is open. Saved texts work offline. Guest history stays on this device.</div>
         </div>
       </div>
       <p id="note" hidden>Changing mode or length starts a new test.</p>

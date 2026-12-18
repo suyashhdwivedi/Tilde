@@ -1,5 +1,6 @@
 const fs=require('node:fs'), path=require('node:path');
 process.chdir(__dirname);
+fs.writeFileSync('Project.txt',require('../../supabase.json').url+'\n');
 const sources = fs.readFileSync('../stories.js','utf8');
 const chapters = new Function(sources+'\nreturn Array.from(catalog.values(), x=>x.url);')();
 if (!chapters.length || !chapters.every(x=>/^https:\/\/raw\.githubusercontent\.com\/standardebooks\/[a-z0-9_-]+\/master\/src\/epub\/text\/chapter-\d+\.xhtml$/.test(x))) throw Error('Invalid catalog');
@@ -13,7 +14,7 @@ const app = html.replace('</head>','<style>.page, #welcome { min-height:calc(100
   .replace(/  const link=document\.createElement\('a'\);[\s\S]*?URL\.revokeObjectURL\(link\.href\),10000\);/, "  window.chrome.webview.postMessage('csv:'+csv);")
   .replace('root.ontransitionend = e =>', "window.chrome?.webview?.postMessage(name);\n  root.ontransitionend = e =>");
 fs.writeFileSync('desktop.html',app);
-fs.writeFileSync('Notices.txt', ['Microsoft WebView2 SDK',fs.readFileSync('sdk/LICENSE.txt','utf8'),fs.readFileSync('sdk/NOTICE.txt','utf8'),'Space Mono',fs.readFileSync('../OFL.txt','utf8')].join('\r\n\r\n'));
+fs.writeFileSync('Notices.txt', ['Microsoft WebView2 SDK',fs.readFileSync('sdk/LICENSE.txt','utf8'),fs.readFileSync('sdk/NOTICE.txt','utf8'),fs.readFileSync('../third-party.txt','utf8'),'Space Mono',fs.readFileSync('../OFL.txt','utf8')].join('\r\n\r\n'));
 async function icon(){
  const {chromium}=require('playwright-core');
  const browser=await chromium.launch({channel:'chrome',headless:true});

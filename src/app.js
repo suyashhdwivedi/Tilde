@@ -20,7 +20,7 @@ const storage = {
   read(name) {
     let disk = {};
     try {
-      const data = JSON.parse(localStorage.getItem('typeflow.v1.' + name));
+      const data = JSON.parse(localStorage.getItem(profileKey(name)));
       if (data && typeof data === 'object' && !Array.isArray(data)) disk = data;
     } catch { /* This tab can still hold unsaved changes. */ }
     if (name !== 'bests') return pending.get(name) || disk;
@@ -34,7 +34,7 @@ const storage = {
   },
   save(name, data) {
     try {
-      localStorage.setItem('typeflow.v1.' + name, JSON.stringify(data));
+      localStorage.setItem(profileKey(name), JSON.stringify(data));
       pending.delete(name);
       return true;
     } catch {
@@ -43,6 +43,7 @@ const storage = {
     }
   }
 };
+/* ACCOUNT CODE */
 const saved = storage.read('preferences');
 const prefs = {
   theme: choose(Object.keys(palettes), saved.theme, 'paper'),
@@ -50,7 +51,11 @@ const prefs = {
   time: choose(times, saved.time, 60), count: choose(counts, saved.count, 25),
   keyboard: saved.keyboard !== false, sound: saved.sound === true, online: saved.online !== false
 };
-const save = () => storage.save('preferences', prefs);
+let normalMode = prefs.mode;
+function save() {
+  if (prefs.mode !== 'focus') normalMode = prefs.mode;
+  return storage.save('preferences', {...prefs, mode:normalMode});
+}
 const modeKey = () => prefs.mode === 'time' ? 'time-' + prefs.time :
   prefs.mode === 'words' ? 'words-' + prefs.count : prefs.mode;
 const modeLabel = () => prefs.mode === 'time' ? prefs.time + ' seconds' :
@@ -119,3 +124,4 @@ const quotes = [
   "A place becomes familiar one ordinary morning at a time.",
   "There are days when the only thing a sentence needs is a shorter ending."
 ];
+
