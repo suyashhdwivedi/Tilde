@@ -1,13 +1,13 @@
 // Practice records live in this browser only. List queries never load
 // the stored passages and graphs, and no individual input events are saved.
 const practice = $('practice');
-const journalPrefix = 'tilde.lesson.v1.';
+const journalPrefix = owner ? 'tilde.account.'+owner+'.lesson.' : 'tilde.lesson.v1.';
 const unsaved = new Map();
 const volatile = new Set();
 let dbConnection, unavailable = false;
 function database() {
   if (!dbConnection) dbConnection = new Promise((resolve, reject) => {
-    const request = indexedDB.open('tilde-practice', 1);
+    const request = indexedDB.open(owner ? 'tilde-practice-'+owner : 'tilde-practice', 1);
     request.onupgradeneeded = () => {
       request.result.createObjectStore('lessons', {keyPath:'id'});
       request.result.createObjectStore('details', {keyPath:'id'});
@@ -31,7 +31,7 @@ function loadRecords(db, name, id) {
   });
 }
 function validSummary(row) {
-  return row && typeof row.id === 'string' && modes.includes(row.mode) &&
+  return row && typeof row.id === 'string' && (modes.includes(row.mode) || row.mode==='focus') &&
     (row.mode !== 'time' || times.includes(row.length)) &&
     (row.mode !== 'words' || counts.includes(row.length)) &&
     [row.date,row.ms,row.wpm,row.raw,row.accuracy,row.errors,row.words,row.hits,row.correct,row.skipped].every(n => Number.isFinite(n) && n >= 0) &&
@@ -50,7 +50,7 @@ function updateWarning() {
   text('log-warning', note);
   $('log-warning').hidden = !note;
 }
-async function persistLesson({summary,details}) {
+async function persistLesson({summary,details}, downloaded=false) {
   const id = summary.id;
   try {
     const db = await database();
@@ -62,10 +62,12 @@ async function persistLesson({summary,details}) {
       tx.objectStore('details').put(details);
     });
     try { localStorage.removeItem(journalPrefix + id); } catch {}
+    if(owner && !downloaded) scheduleSync();
     unsaved.delete(id);
     volatile.delete(id);
   } catch {
-    if (volatile.has(id) && state.lessonId === id && state.phase === 'finished') {
+    if(downloaded) throw Error('Local write failed');
+    if (volatile.has(id) && state?.lessonId === id && state.phase === 'finished') {
       $('score-note').hidden = false;
       const warning = 'This lesson is available in this tab only.';
       if (!$('score-note').textContent.includes(warning)) text('score-note', ($('score-note').textContent + ' ' + warning).trim());
@@ -79,7 +81,7 @@ function saveLesson(ms, score, samples) {
   const summary = {
     id, date:Date.now(), mode:prefs.mode,
     length:prefs.mode === 'time' ? prefs.time : prefs.mode === 'words' ? prefs.count : 0,
-    ms, ...score, hits:state.hits, correct:state.correct, skipped:state.skipped,
+    ms, ...score, letters:state.letters, hits:state.hits, correct:state.correct, skipped:state.skipped,
     words:state.index + Number(!endless() || correctWord(current()))
   };
   const record = {summary, details:{id, books:state.books.slice(), passages:state.passages.slice(), reached:current().group + 1, samples}};
@@ -141,10 +143,12 @@ function drawTrend() {
   const svg = $('trend-chart');
   const width = svg.clientWidth, height = svg.clientHeight;
   if (!width || !height) return;
-  const values = items.map(r => r.wpm);
+  const metric = $('trend-type').value;
+  const unit = metric==='accuracy' ? '%' : ' wpm';
+  const values = items.map(r => r[metric]);
   const high = Math.max(...values), low = Math.min(...values);
-  text('trend-label','wpm · last ' + items.length + ' lessons');
-  text('trend-high','peak ' + high + ' wpm');
+  text('trend-label','last ' + items.length + ' lessons');
+  text('trend-high','peak ' + high + unit);
   const range = Math.max(10, high-low);
   const points = values.map((n,i)=>[6 + i * (width-12)/(values.length-1), height/2 - (n - (high+low)/2) * (height-20)/range]);
   svg.setAttribute('viewBox','0 0 '+width+' '+height);
@@ -161,10 +165,10 @@ function drawTrend() {
   points.forEach(([cx,cy],i)=>{
     const dot=add('circle',{cx,cy,r:i===points.length-1?4:3});
     const label=document.createElementNS('http://www.w3.org/2000/svg','title');
-    label.textContent=logDate(items[i].date)+' · '+values[i]+' wpm';
+    label.textContent=logDate(items[i].date)+' · '+values[i]+unit;
     dot.append(label);
   });
-  svg.setAttribute('aria-label','Speed in words per minute, oldest to newest: '+values.join(', '));
+  svg.setAttribute('aria-label',metric + ', oldest to newest: '+values.join(', '));
 }
 function showPage() {
   const first = log.page * log.size;
@@ -211,6 +215,7 @@ function filterLessons() {
   text('mean-speed',Math.round(sum('wpm')/n));
   text('mean-accuracy',(Math.round(sum('accuracy')*10/n)/10)+'%');
   text('total-time',logTime(sum('ms')));
+  renderProgress(log.visible);
   showPage();
   drawTrend();
 }
@@ -312,6 +317,7 @@ function initHistory() {
     $('date-filter').value='0';
     practice.showModal();
     practice.scrollTop=0;
+    if(owner) scheduleSync();
     const rows=await allLessons();
     if (!practice.open || request!==log.request) return;
     log.all=rows;
@@ -331,6 +337,7 @@ function initHistory() {
     else $('history-open').focus({preventScroll:true});
   });
   for (const btn of $('filter-modes').children) btn.onclick=()=>{log.filter=btn.dataset.filter;filterLessons()};
+  $('trend-type').onchange=()=>drawTrend();
   $('date-filter').onchange=filterLessons;
   $('empty-action').onclick=()=>{
     if (!log.all.length) { log.pointer=true; practice.close();return; }

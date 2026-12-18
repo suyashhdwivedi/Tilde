@@ -1,15 +1,27 @@
-# ~tilde
+# ~tilde 2.0
 
 Practice typing with short stories and book excerpts. Pick a target, type at your own pace, and revisit any lesson to see where your speed or accuracy changed. No account is required.
 
 ![A timed practice session in the Midnight theme with live speed, accuracy and a virtual keyboard](images/practice.png)
 
+## Accounts
+
+Sign in with Google from the welcome screen or Settings. New signed-in lessons sync between Windows and the site. Guest lessons stay separate and local. See [account setup](ACCOUNTS.md) for the required Supabase project and Google provider. With empty configuration only guest mode is available. Rebuild the pinned SDK with `npm ci` then `node bundle.cjs` if dependencies change.
+
+## Typing coach
+
+After a lesson, select a letter on the keyboard to see how often you typed it correctly. Underlines mark missed letters. The coach picks up to three letters and offers a short practice passage. Restart returns to your usual mode.
+
+Open **History → Practice insights** for the calendar, streak and combined letter accuracy. Filters apply to these totals. Switch the graph between speed and accuracy after two lessons. The streak includes yesterday if you have yet to practice today.
+
+Letter counts include corrected attempts and case errors. Skipped letters, extra characters, spaces and punctuation are excluded from the map. Older lessons still count toward trends and streaks. Letter counts start with v2.0. No keystroke log is stored.
+
 ## Try it
 
-Choose a download from **Releases** or [build the app](#build-the-windows-app) from this repository.
+[Download Tilde for Windows](https://github.com/suyashhdwivedi/Tilde/releases/latest/download/Tilde.exe) or [build the app](#build-the-windows-app) from this repository.
 
 - **Windows x64** — Open `Tilde.exe`. The app uses Microsoft Edge WebView2. The executable is unsigned.
-- **Browser** — Download `Tilde.html` and open it in a modern browser. The file includes its fonts and works offline.
+- **Web** — [Practice in your browser](https://typetilde.pages.dev/).
 
 Choose **Start practicing** or press **Enter** on the welcome screen. The timer starts on your first keystroke. Open **Tune settings** to change the theme, keyboard, sound or background downloads.
 
@@ -31,23 +43,13 @@ Use **Shift + Enter** for a fresh test. **Retry text** repeats the same passage.
 
 ## Build the Windows app
 
-Clone this repository or extract the source ZIP. Open PowerShell in the folder containing this README. The build uses Node.js 20 or newer and the 64-bit .NET Framework C# compiler on Windows. No npm install, API key, or network connection is needed for a standard build.
+Clone this repository or extract the source ZIP. Open PowerShell in the folder containing this README. The build uses Node.js 22 or newer and the 64-bit .NET Framework C# compiler on Windows. No npm install, API key, or network connection is needed for a standard build.
 
 ```powershell
 .\Build.ps1
 ```
 
 The script creates `outputs\Tilde.exe` and `outputs\Tilde.html`. Close a running copy of the output executable before rebuilding it. The unsigned Windows x64 app uses the Microsoft Edge WebView2 Runtime installed on the computer.
-
-## Build just the browser version
-
-From the same folder on any platform with Node.js, run
-
-```sh
-node src/build.cjs
-```
-
-Open `outputs/Tilde.html` in a modern browser. It contains the scripts, styles, and fonts. Edit the individual files under `src` and rebuild after changes. The source template `src/index.html` contains placeholders that the build fills in.
 
 ## Run the offline checks
 
@@ -64,6 +66,7 @@ This rebuilds the HTML, checks script syntax and the typing library, and exercis
 | `index.html`, `*.css` | Screen structure, typography, themes and responsive layout |
 | `app.js`, `controls.js` | Preferences, test modes, settings, keyboard controls and sounds |
 | `input.js`, `editor.js`, `passage.js` | Physical and virtual keyboard input, editing, caret and text layout |
+| `coach.js` | Letter counts, targeted passages, heatmaps, calendar and streaks |
 | `scores.js`, `history.js` | Timer, accuracy, charts, personal bests, saved lessons, retry and CSV export |
 | `stories.js`, `reading.js`, `downloads.js` | Built-in stories, book catalog, passage selection and background downloads |
 | `build.cjs` | Builds the standalone HTML file |
@@ -72,7 +75,7 @@ This rebuilds the HTML, checks script syntax and the typing library, and exercis
 
 ## Data and connectivity
 
-Practice history and preferences stay on the device. The desktop profile is under `%LOCALAPPDATA%\Tilde\Profile`. Browser storage is separate. The older `typeflow.v1.` keys preserve existing preferences when upgrading.
+Guest history and preferences stay on the device. Account history also syncs to Supabase. The desktop profile is under `%LOCALAPPDATA%\Tilde\Profile`. Browser storage is separate. The older `typeflow.v1.` keys preserve existing preferences when upgrading.
 
 When **Settings → Fetch new passages** is enabled, the app requests selected Standard Ebooks chapters from `raw.githubusercontent.com` over HTTPS. It sends no typed text, scores, or lesson history. The server receives ordinary network request information. Downloads are enabled by default. The switch stops new requests and keeps saved text available offline. The book list and author credits are in `src/stories.js`.
 

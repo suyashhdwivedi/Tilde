@@ -48,3 +48,15 @@ assert.equal(extractChapter(sample.replace('<p>','<script></script><p>')).length
 assert.equal(extractChapter('invalid response').length,0);
 assert.equal(getChapter({id:'unknown',paragraphs:[stories[0]]}),undefined);
 console.log('Passed offline checks for the HTML bundle, '+catalog.size+' chapter URLs and all word counts.');
+
+const coach = vm.runInNewContext([app.slice(start),read('src/coach.js'),
+  '({focusedText,priorities,localDay})'].join('\n'));
+for (const letter of 'abcdefghijklmnopqrstuvwxyz') {
+  const text=coach.focusedText([letter,'q','z'],'');
+  assert.match(text,/^[a-z]+( [a-z]+)*$/);
+  for (const key of [letter,'q','z']) assert.ok(text.includes(key));
+}
+assert.equal(coach.priorities({a:[5,0],b:[40,1],c:[10,2]}).join(''),'cb');
+assert.equal(coach.localDay(new Date(2026,2,9))-coach.localDay(new Date(2026,2,8)),1);
+console.log('Passed focus passages, priority ranking and calendar checks.');
+

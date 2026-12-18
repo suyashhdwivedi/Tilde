@@ -164,6 +164,7 @@ function insertText(data, range = selection()) {
       const pos = lettersOf(word.typed.slice(0, a)).length;
       const hadError = !word.target.startsWith(word.typed);
       wrong = key !== word.target[pos];
+      recordLetter(word.target[pos], wrong);
       state.hits++;
       if (wrong) state.misses++;
       replaceRange(a, b, key);

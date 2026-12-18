@@ -1,0 +1,32 @@
+#focus-label {text-align:center;color:var(--chosen);font:13px var(--mono);margin:0 auto 9px}
+#coach,#insights {border-block:1px solid var(--line);padding:16px 0;margin:16px auto;color:var(--muted)}
+#coach {padding-inline:clamp(0px,4vw,48px)}
+#insights summary {cursor:pointer;font:14px var(--mono);color:var(--chosen)}
+.insight-grid {margin-top:16px;display:grid;grid-template-columns:2fr 3fr;gap:22px}
+#key-history .heat {margin-top:8px}
+#activity,#key-history {min-width:0}
+.coach-head {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font:13px var(--sans)}
+.coach-head strong {color:var(--ink);font:700 14px var(--mono)}
+.coach-head p {margin:4px 0;color:var(--muted)}
+#coach .target-keys {height:36px;font:13px var(--mono);padding:0 15px;background:var(--tint);color:var(--chosen);border-color:var(--accent)}
+#coach .target-keys:hover {background:var(--chosen);color:var(--paper)}
+.heat {margin:12px auto 9px;max-width:420px}
+.heat-row {display:flex;gap:1%;justify-content:center;margin-top:4px}
+.heat-row button {width:9.1%;aspect-ratio:1.14;display:grid;place-items:center;font:13px var(--mono);text-transform:uppercase;border-radius:5px;background:var(--tray);color:var(--ink);border:1px solid var(--edge);box-shadow:0 1px var(--edge)}
+.heat-row .untested {background:transparent;color:var(--upcoming);box-shadow:none;border-color:var(--rail)}
+.heat-row .miss {background:color-mix(in srgb,var(--accent) var(--heat),var(--paper));border-color:var(--accent);font-weight:bold;text-decoration:underline;text-underline-offset:2px}
+.heat-row button:hover,.calendar button:hover {outline:1px solid var(--chosen)}
+.heat-info {font:12px/1.4 var(--sans);margin:9px 0 0;text-align:center;color:var(--muted)}
+.calendar {display:grid;gap:3px;grid-template-rows:repeat(7,1fr);grid-template-columns:repeat(12,1fr);grid-auto-flow:column;margin:14px auto 0;max-width:232px}
+.calendar button {aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--accent) var(--level),var(--rail))}
+.calendar .today {outline:1px solid var(--chosen);outline-offset:1px}
+#trend-type {appearance:auto;padding:4px 8px}
+#filter-modes,#log-filters,.chart-caption {flex-wrap:wrap}
+#filter-modes button {padding-inline:8px}
+#trend-high {color:var(--chosen)}
+@media(max-width:650px){
+ .insight-grid {grid-template-columns:1fr}
+ #coach {padding-inline:0}
+ .heat-row button {min-height:23px;font-size:11px}
+ .calendar {max-width:270px}
+}

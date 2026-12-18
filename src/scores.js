@@ -127,6 +127,7 @@ function finish() {
   if (samples.length > 1 && ms - samples[samples.length - 1][0] < 120) samples.pop();
   samples.push([Math.max(1, ms), score.wpm]);
   state.phase = 'finished';
+  state.finishedAt = performance.now();
   state.elapsed = ms;
   if (prefs.mode !== 'zen') {
     track.setAttribute('aria-valuenow', '100');
@@ -158,6 +159,7 @@ function finish() {
   text('record', (previous && improved ? 'new best ' : 'best ') + (record ? record + ' wpm' : '—'));
   text('score-credit', readingCredit(state.books, current().group+1));
   saveLesson(ms, score, samples);
+  renderCoach($('coach'), state.letters);
   showReview();
   $('test').hidden = $('dock').hidden = true;
   $('results').hidden = false;

@@ -6,7 +6,7 @@ $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $parameters = @(
   '/nologo','/target:winexe','/optimize+','/debug-','/platform:x64','/codepage:65001',
   '/win32icon:tilde.ico','/win32manifest:app.manifest','/out:Tilde.exe',
-  '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Core.dll',
+  '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Core.dll','/r:System.Web.dll','/resource:Project.txt,Project.txt',
   '/r:sdk\lib\net462\Microsoft.Web.WebView2.Core.dll',
   '/r:sdk\lib\net462\Microsoft.Web.WebView2.WinForms.dll',
   '/resource:sdk\lib\net462\Microsoft.Web.WebView2.Core.dll,Microsoft.Web.WebView2.Core.dll',

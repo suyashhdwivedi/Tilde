@@ -1,0 +1,12 @@
+{
+  "name": "tilde",
+  "private": true,
+  "version": "2.0.0",
+  "scripts": {
+    "test": "node test.cjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.1",
+    "esbuild": "0.28.2"
+  }
+}

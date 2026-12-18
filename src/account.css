@@ -1,0 +1,21 @@
+.profile-link {font:13px var(--mono);color:var(--chosen);border-radius:25px;border:1px solid var(--line);padding:9px 17px;display:flex;align-items:center;gap:9px}
+.profile-link::before {content:"";width:14px;height:15px;background:radial-gradient(circle at 50% 26%,currentColor 3px,transparent 3.5px),radial-gradient(ellipse 7px 6px at 50% 100%,currentColor 95%,transparent)}
+.profile-link:hover {background:var(--tint)}
+#sign-in {position:absolute;right:var(--safe);top:clamp(12px,5vh,46px)}
+#settings-account {margin-top:18px}
+#welcome {position:relative}
+@media(max-height:600px){#welcome {padding-top:62px}}
+#account h1:before {content:"~";color:var(--accent);margin-right:8px}
+#account p,#identity {font:14px/1.5 var(--sans);color:var(--muted);margin:12px 0 20px;overflow-wrap:anywhere}
+#account p:empty {display:none}
+#account .launch {width:100%;min-height:43px;font-size:13px;padding:10px 12px}
+#account .text-link {display:block;color:var(--chosen);font:13px var(--sans);margin:14px auto 0}
+#account .text-link:hover {text-decoration:underline}
+#account #guest {color:var(--muted);padding-top:12px;border-top:1px solid var(--line);width:100%}
+#account #account-message {color:var(--chosen);margin:14px 0 0;font-size:13px}
+#account #identity {color:var(--ink);font:14px var(--mono)}
+#account :disabled {opacity:.55;cursor:default}
+body:has(#account[open]) #welcome > * {visibility:hidden} body:has(#welcome:not([hidden])) #account::backdrop {background:transparent}
+
+.version{font:12px var(--mono);color:var(--chosen)}
+#account #guest{border:0;padding:4px}

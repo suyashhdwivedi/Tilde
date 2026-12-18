@@ -16,6 +16,7 @@ function appendPassage() {
   state.groups.push(group);
 }
 function reset({ repeat = false, opening = false, source = null, books = [] } = {}) {
+  if (prefs.mode === 'focus' && !source && !repeat) prefs.mode = normalMode;
   const passages = source ? source.slice() : repeat ? state.passages.slice() : [];
   const credits = repeat ? state.books.slice() : Array.isArray(books) ? books.slice() : [];
   while (credits.length<passages.length) credits.push('');
@@ -28,11 +29,12 @@ function reset({ repeat = false, opening = false, source = null, books = [] } = 
   chartData = null;
   state = {
     books: credits, reserved: new Set(passages.map(fingerprint)), nextPart: repeat ? state.nextPart : null, through: -1,
-    phase: 'ready', words: [], index: 0, passages, groups: [], hits: 0, misses: 0, skipped: 0,
+    phase: 'ready', words: [], index: 0, passages, groups: [], letters: {}, hits: 0, misses: 0, skipped: 0,
     elapsed: 0, started: 0, samples: [[0, 0]], sampleStep: 1000, nextSample: 1000,
     correct: 0, top: 0, cursorRow: 0, nodes: new Map(), rendered: new Map(), selection: [0, 0]
   };
   appendPassage();
+  $('focus-label').hidden = prefs.mode !== 'focus';
   $('results').hidden = true;
   $('test').hidden = $('dock').hidden = false;
   $('paused').hidden = true;
