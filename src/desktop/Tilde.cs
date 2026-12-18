@@ -1,0 +1,250 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+[assembly: AssemblyTitle("~tilde")]
+[assembly: AssemblyDescription("~tilde typing practice")]
+[assembly: AssemblyCompany("Tilde")]
+[assembly: AssemblyProduct("~tilde")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyInformationalVersion("1.2.0")]
+
+internal static class Program
+{
+    static readonly Dictionary<string,Assembly> assemblies = new Dictionary<string,Assembly>(StringComparer.OrdinalIgnoreCase);
+    public static byte[] Read(string resource)
+    {
+        using (Stream stream = typeof(Program).Assembly.GetManifestResourceStream(resource))
+        using (var copy = new MemoryStream())
+        {
+            if (stream == null) throw new FileNotFoundException("Missing built-in resource",resource);
+            stream.CopyTo(copy);
+            return copy.ToArray();
+        }
+    }
+
+    // A fixed, per-user folder keeps the desktop profile across upgrades.
+    static void Materialize(string directory, string name)
+    {
+        byte[] data = Read(name);
+        string path = Path.Combine(directory,name);
+        if (File.Exists(path) && File.ReadAllBytes(path).SequenceEqual(data)) return;
+        string staging = path+"."+Guid.NewGuid().ToString("N")+".tmp";
+        try
+        {
+            File.WriteAllBytes(staging,data);
+            if (File.Exists(path)) File.Replace(staging,path,null);
+            else File.Move(staging,path);
+        }
+        catch (IOException)
+        {
+            if (!File.Exists(path) || !File.ReadAllBytes(path).SequenceEqual(data)) throw;
+        }
+        finally { if (File.Exists(staging)) File.Delete(staging); }
+    }
+
+    [STAThread]
+    static void Main()
+    {
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        try
+        {
+            string baseFolder = Environment.GetEnvironmentVariable("LOCALAPPDATA");
+            if (String.IsNullOrWhiteSpace(baseFolder) || !Path.IsPathRooted(baseFolder))
+                baseFolder = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string root = Path.Combine(baseFolder,"Tilde");
+            string runtime = Path.Combine(root,"Runtime","1.0.4402.50");
+            Directory.CreateDirectory(runtime);
+            Materialize(runtime,"WebView2Loader.dll");
+            Materialize(root,"Notices.txt");
+            AppDomain.CurrentDomain.AssemblyResolve += delegate(object sender,ResolveEventArgs e) {
+                Assembly found;
+                assemblies.TryGetValue(new AssemblyName(e.Name).Name,out found);
+                return found;
+            };
+            foreach(string name in new[]{"Microsoft.Web.WebView2.Core","Microsoft.Web.WebView2.WinForms"})
+                assemblies[name] = Assembly.Load(Read(name+".dll"));
+            Run(runtime,Path.Combine(root,"Profile"));
+        }
+        catch(Exception ex)
+        {
+            MessageBox.Show("~tilde could not start.\n\n"+ex.GetBaseException().Message,"~tilde",MessageBoxButtons.OK,MessageBoxIcon.Error);
+        }
+    }
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static void Run(string runtime,string profile)
+    {
+        CoreWebView2Environment.SetLoaderDllFolderPath(runtime);
+        using (var window = new TildeWindow(profile)) Application.Run(window);
+    }
+}
+
+internal sealed class TildeWindow : Form
+{
+    const string AppUrl = "https://tilde.invalid/";
+    static readonly HashSet<string> Books = new HashSet<string>(
+        System.Text.Encoding.UTF8.GetString(Program.Read("Chapters.txt")).Split(
+            new[] {'\r','\n'},StringSplitOptions.RemoveEmptyEntries),StringComparer.Ordinal);
+    readonly string profile;
+    readonly byte[] app = Program.Read("Tilde.html");
+    readonly WebView2 web = new WebView2();
+    CoreWebView2Environment environment;
+    bool closing;
+    [DllImport("dwmapi.dll")]
+    static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+    public TildeWindow(string directory)
+    {
+        profile = directory;
+        Text = "~tilde";
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        StartPosition = FormStartPosition.CenterScreen;
+        AutoScaleMode = AutoScaleMode.None;
+        BackColor = Color.FromArgb(247,244,238);
+        Rectangle work = Screen.PrimaryScreen.WorkingArea;
+        double scale;
+        using (var graphics = Graphics.FromHwnd(IntPtr.Zero)) scale = graphics.DpiX / 96.0;
+        MinimumSize = new Size((int)Math.Min(work.Width,380*scale),(int)Math.Min(work.Height,370*scale));
+        ClientSize = new Size((int)Math.Min(1440*scale, work.Width*.90),(int)Math.Min(900*scale,work.Height*.86));
+        web.Dock = DockStyle.Fill;
+        web.DefaultBackgroundColor = BackColor;
+        Controls.Add(web);
+    }
+    protected override async void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        try
+        {
+            environment = await CoreWebView2Environment.CreateAsync(null,profile);
+            if (closing) return;
+            await web.EnsureCoreWebView2Async(environment);
+            if (closing) return;
+            var view = web.CoreWebView2;
+            var settings = view.Settings;
+            settings.AreDevToolsEnabled = false;
+            settings.AreDefaultContextMenusEnabled = false;
+            settings.IsStatusBarEnabled = false;
+            settings.AreBrowserAcceleratorKeysEnabled = false;
+            settings.IsPasswordAutosaveEnabled = false;
+            settings.IsGeneralAutofillEnabled = false;
+            settings.AreHostObjectsAllowed = false;
+            view.NewWindowRequested += (s,a) => a.Handled = true;
+            view.PermissionRequested += (s,a) => a.State = CoreWebView2PermissionState.Deny;
+            view.NavigationStarting += (s,a) => { if (a.Uri != AppUrl) a.Cancel = true; };
+            // Serve the embedded page from memory. No server, sockets, or local HTML path.
+            view.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All,CoreWebView2WebResourceRequestSourceKinds.All);
+            view.WebResourceRequested += Resource;
+            view.WebMessageReceived += Theme;
+            view.DownloadStarting += (s,a) => a.Cancel = true;
+            view.NavigationCompleted += (s,a) => {
+                if (a.IsSuccess && !closing) web.Focus();
+            };
+            view.Navigate(AppUrl);
+        }
+        catch (WebView2RuntimeNotFoundException)
+        {
+            Fail("The Microsoft Edge WebView2 Runtime is required. Install it from Microsoft, then open ~tilde again.");
+        }
+        catch (Exception ex)
+        {
+            Fail("Could not open the practice window.\n\n"+ex.GetBaseException().Message);
+        }
+    }
+    void Fail(string reason)
+    {
+        if (closing) return;
+        MessageBox.Show(this,reason,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
+        Close();
+    }
+    void Resource(object sender,CoreWebView2WebResourceRequestedEventArgs e)
+    {
+        if (e.Request.Uri == AppUrl)
+        {
+            const string headers = "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\n" +
+                "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:; connect-src https://raw.githubusercontent.com/standardebooks/; frame-ancestors 'none'; base-uri 'none'; form-action 'none'\r\n";
+            e.Response = environment.CreateWebResourceResponse(new MemoryStream(app,false),200,"OK",headers);
+        }
+        // Only anonymous chapter GETs from the fixed Standard Ebooks catalog
+        // may leave the embedded page. Navigation remains local.
+        else if (e.Request.Method == "GET" &&
+                 (e.ResourceContext == CoreWebView2WebResourceContext.Fetch ||
+                  e.ResourceContext == CoreWebView2WebResourceContext.XmlHttpRequest) &&
+                 Books.Contains(e.Request.Uri))
+        {
+            return;
+        }
+        else if (!e.Request.Uri.StartsWith("blob:"+AppUrl,StringComparison.Ordinal) && !e.Request.Uri.StartsWith("data:",StringComparison.Ordinal))
+            e.Response = environment.CreateWebResourceResponse(null,404,"Not Found","Content-Type: text/plain");
+    }
+    void Theme(object sender,CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        if (closing || e.Source != AppUrl) return;
+        string theme;
+        try {theme = e.TryGetWebMessageAsString();} catch {return;}
+        if (theme.StartsWith("csv:\"Completed (UTC)\",\"Mode\",",StringComparison.Ordinal))
+        {
+            string csv = theme.Substring(4);
+            BeginInvoke((Action)delegate { if (!closing) SaveExport(csv); });
+            return;
+        }
+        int rgb;
+        switch(theme)
+        {
+            case "paper": rgb=0xf7f4ee;break;
+            case "blue": rgb=0xe4eaee;break;
+            case "rose": rgb=0xf3e6e5;break;
+            case "charcoal": rgb=0x2e2c28;break;
+            case "midnight": rgb=0x192430;break;
+            case "mulberry": rgb=0x30212d;break;
+            default: return;
+        }
+        Color bg = Color.FromArgb((rgb>>16)&255,(rgb>>8)&255,rgb&255);
+        BackColor = bg;
+        web.DefaultBackgroundColor = bg;
+        int dark = bg.GetBrightness()<.5f ? 1 : 0;
+        int caption = ColorTranslator.ToWin32(bg);
+        int text = ColorTranslator.ToWin32(dark==1? Color.FromArgb(246,238,230) : Color.FromArgb(43,43,40));
+        DwmSetWindowAttribute(Handle,20,ref dark,4);
+        DwmSetWindowAttribute(Handle,35,ref caption,4);
+        DwmSetWindowAttribute(Handle,36,ref text,4);
+    }
+    void SaveExport(string csv)
+    {
+        using (var dialog = new SaveFileDialog())
+        {
+            dialog.FileName = "tilde-practice-"+DateTime.Now.ToString("yyyy-MM-dd")+".csv";
+            dialog.Filter = "CSV file (*.csv)|*.csv";
+            dialog.Title = "Export practice history";
+            dialog.DefaultExt = "csv";
+            dialog.AddExtension = true;
+            dialog.OverwritePrompt = true;
+            dialog.RestoreDirectory = true;
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            if (!String.Equals(Path.GetExtension(dialog.FileName),".csv",StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(this,"Use a .csv filename to export your history.",Text,MessageBoxButtons.OK,MessageBoxIcon.Information);
+                return;
+            }
+            try { File.WriteAllText(dialog.FileName,csv,new System.Text.UTF8Encoding(true)); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this,"The CSV could not be saved.\n\n"+ex.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            }
+        }
+    }
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (!e.Cancel) closing = true;
+    }
+}

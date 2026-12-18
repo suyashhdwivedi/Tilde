@@ -1,0 +1,21 @@
+.library-setting button { width:100%; }
+#online-hint, .book-credit { color:var(--muted); font:12px/1.43 var(--sans); }
+#online-hint { margin:6px 0 0; }
+#book-status { white-space:normal; }
+.book-credit { margin:12px 0 0; text-align:center; text-wrap:balance; }
+.book-credit:empty { display:none; }
+#lesson-credit { text-align:left; margin-bottom:-4px; }
+@media (max-height:735px) {
+  #settings .sheet { padding-block:18px; }
+  #settings .section { margin-top:15px; padding-top:14px; }
+  #settings .section-title { margin-bottom:9px; }
+  #settings .switches { gap:12px; }
+  #settings .rules { margin-top:14px; padding-top:12px; }
+  #settings-start { margin-top:15px; }
+}
+@media (max-height:580px) {
+  #settings .sheet { padding-block:14px; }
+  #settings .section { margin-top:12px; padding-top:11px; }
+  #settings .rules { margin-top:12px; padding-top:9px; }
+  #settings-start { margin-top:12px; }
+}

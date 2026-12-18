@@ -1,0 +1,122 @@
+/* A stable reading window with keyboard focus and non-color feedback. */
+.surface:has(#capture:focus-visible)::before {
+  content:""; position:absolute; left:-.55em; top:10%; bottom:10%; width:3px;
+  background:var(--chosen); border-radius:3px;
+}
+.word .selected { background:var(--tint); box-shadow:inset 0 -2px var(--chosen); color:var(--ink); }
+.word.bad { cursor:help; }
+.word .missing { color:var(--error); font-weight:bold; }
+.feedback {
+  position:absolute; width:100%; text-align:center; color:var(--muted);
+  font: 12px/1.35 var(--sans); pointer-events:none; overflow-wrap:anywhere;
+}
+.feedback:empty { display:none; }
+.progress-area { margin-top:max(26px, 2.95svh); }
+.progress-area:has(#finish:not([hidden])) .track { width:min(62%,480px); }
+.track:not([hidden]) + #finish { right:0; padding-inline:4px; }
+#paused { top:17px; }
+#finish:hover, #restart:hover, #restart:focus-visible, .switches button:hover { color:var(--chosen); }
+#finish:enabled:hover { color:var(--chosen); }
+#counter { white-space:nowrap; }
+#final-wpm { color:var(--chosen); }
+.rules, .review, #score-note { font:13px/1.5 var(--sans); color:var(--muted); }
+.rules { margin-top:21px; border-top:1px solid var(--line); padding-top:15px; }
+summary { cursor:pointer; color:var(--chosen); }
+summary:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.rules p { margin-top:8px; }
+#score-note { margin-top:12px; text-align:center; }
+.review { text-align:center; margin-top:18px; }
+.review[open] { padding-bottom:8px; }
+#comparisons { font:13px/1.75 var(--mono); margin-top:8px; max-height:22svh; overflow:auto; overflow-wrap:anywhere; }
+#more { color:var(--chosen); padding:5px; }
+.score { overflow-wrap:anywhere; }
+#new-test:focus-visible { outline-color:var(--chosen); }
+@media (pointer:coarse), (hover:none) { .keys-hint { display:none; } }
+@media (max-width:960px), (max-height:680px) {
+  .surface { --faint:var(--muted); }
+  .word.active .right { color:var(--chosen); }
+}
+@media (max-width:540px) {
+  #modes { gap:clamp(3px,1vw,6px); }
+  #modes:has(#quote:not([hidden])) .pill { padding-inline:clamp(4px,1.45vw,10px); }
+  .progress-area { margin-top:32px; }
+  .feedback { font-size:11px; }
+  .track:not([hidden]) + #finish { font-size:11px; gap:3px; }
+  .progress-area:has(#finish:not([hidden])) .track { width:55%; }
+  #score-note { font-size:12px; }
+  .score-grid strong { font-size:clamp(18px,6vw,32px); }
+}
+@media (max-width:320px) {
+  header { flex-wrap:wrap; gap:6px; }
+  .metrics { flex-wrap:wrap; gap:4px 7px; line-height:1.35; }
+  .sheet { padding:16px; }
+  .choice-row { font-size:11px; gap:2px; }
+  #counts button { padding-inline:6px; }
+  .actions { flex-wrap:wrap; }
+  .score-grid { font-size:clamp(9px,3.6vw,10px); }
+  .score-grid > div { white-space:nowrap; }
+  .score-grid strong { font-size:clamp(16px,6vw,20px); }
+  .track:not([hidden]) + #finish { padding:0; }
+  .progress-area:has(#finish:not([hidden])) .track { width:44%; }
+}
+@media (max-height:700px), (max-width:440px) {
+  /* Allow the picker to use the mode row itself on shorter and narrower screens. */
+  #modes:has(#counts:not([hidden])) > .pill { display:none; }
+  .chooser { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center; }
+  #counts {
+    position:static; transform:none; box-shadow:none; background:var(--tray);
+    padding:0; border-radius:28px; border:0;
+  }
+  #counts button { border-radius:28px; font-size:12px; padding-block:5px; }
+}
+@media (max-height:510px) {
+  .page { padding-block:7px; }
+  #test { padding-block:6px 21px; }
+  .metrics { margin-bottom:5px; line-height:16px; }
+  .progress-area { margin-top:17px; }
+  .feedback { font-size:11px; line-height:1.2; }
+  #finish { font-size:11px; padding-block:2px; }
+  #paused { top:10px; font-size:10px; }
+  #results { padding-block:8px; }
+  .score-info { padding-bottom:5px; font-size:11px; }
+  .score-grid { margin-block:6px; font-size:11px; }
+  .score-grid strong { font-size:clamp(17px,6.5svh,32px); line-height:1.22; }
+  #score-note { font-size:11px; margin-top:4px; }
+  figure { padding-top:5px; }
+  figcaption { font-size:10px; }
+  #chart { height:clamp(71px,24svh,116px); margin-top:2px; }
+  #chart text { font-size:9px; }
+  .actions { margin-top:5px; }
+  .actions .pill { height:29px; }
+  .review { margin-top:5px; font-size:11px; }
+}
+@media (max-height:350px) {
+  .page { padding-block:4px; }
+  .keyboard { margin-top:6px; gap:3px; width:min(100%,345px); }
+  .key { min-height:19px; height:6svh; }
+  .key-row { gap:1.16cqw; }
+  #restart { margin-top:3px; margin-bottom:0; padding-block:3px; }
+  #modes .pill { height:26px; padding-inline:8px; }
+  #counts button { padding-block:3px; }
+  #test { padding-block:5px 20px; }
+  .metrics { margin-bottom:2px; }
+  #chart { height:70px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .line { transition:none; }
+}
+@media (min-height:511px) {
+  .workspace:has(#finish:not([hidden])) .progress-area { margin-top:max(34px,3.6svh); }
+}
+@media (max-width:320px) {
+  .progress-area { margin-top:30px; }
+  .feedback { font-size:10px; }
+}
+@media (max-height:510px) and (min-width:321px) {
+  .workspace:has(#finish:not([hidden])) .progress-area { margin-top:21px; }
+}
+@media (max-width:300px) {
+  .feedback { overflow-wrap:anywhere; }
+  .score-grid strong { font-size:14px; }
+  .actions .pill { padding-inline:9px; }
+}

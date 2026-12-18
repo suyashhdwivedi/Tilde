@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f7f4ee">
+  <title>~tilde — Typing practice</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f4ee'/%3E%3Cpath d='M10 36C24 8 40 56 54 28' stroke='%23c76f4a' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+/* STYLE */
+  </style>
+  <style>
+    @font-face{font-family:'Space Mono';font-style:normal;font-weight:400;font-display:swap;src:url(data:font/ttf;base64,REGULAR_FONT) format('truetype')}
+    @font-face{font-family:'Space Mono';font-style:normal;font-weight:700;font-display:swap;src:url(data:font/ttf;base64,BOLD_FONT) format('truetype')}
+  </style>
+</head>
+<body>
+  <main id="welcome" aria-labelledby="welcome-title">
+    <div class="welcome-content">
+      <div class="welcome-logo">
+        <span class="sr">~tilde</span>
+        <div class="welcome-keys" aria-hidden="true">
+          <span><svg viewBox="0 0 30 18"><path d="M2 11C10 -6 20 24 28 7"/></svg></span>
+          <span>t</span><span>i</span><span>l</span><span>d</span><span>e</span>
+        </div>
+      </div>
+      <h1 id="welcome-title">Ready to practice?</h1>
+      <div class="welcome-actions">
+        <button id="start-practice" class="launch start">Start practicing<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v10H4m6-6-6 6 6 6"/></svg></button>
+        <button id="tune-settings" class="launch tune" aria-haspopup="dialog" aria-controls="settings">Tune settings<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.8 6.2-3-.8-2.6 4.3 2.2 2.1v.4l-2.2 2.1 2.6 4.3 3-.8.5.3.7 2.9h4.9l.7-2.9.5-.3 3 .8 2.5-4.3-2.2-2.1v-.4l2.2-2.1-2.5-4.3-3 .8-.5-.3-.7-2.9H10l-.7 2.9z"/><circle cx="12.4" cy="12" r="3"/></svg></button>
+      </div>
+    </div>
+  </main>
+  <div class="page" id="page" hidden>
+    <header>
+      <button class="logo" id="logo" aria-label="~tilde, new test" title="New test"><span class="sr">~</span><svg aria-hidden="true" viewBox="0 0 30 18"><path d="M2 11C10 -6 20 24 28 7"/></svg>tilde</button>
+      <div class="tools">
+        <div class="palette" id="palette" role="group" aria-label="Choose theme"></div>
+        <button id="history-open" class="history-trigger" aria-label="Practice history" title="Practice history" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9a9 9 0 1 1 .8 8M3 4v5h5M12 7v5l3 2"/></svg><span>history</span>
+        </button>
+        <button class="icon" id="settings-open" title="Settings" aria-label="Settings" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.8 6.2-3-.8-2.6 4.3 2.2 2.1v.4l-2.2 2.1 2.6 4.3 3-.8.5.3.7 2.9h4.9l.7-2.9.5-.3 3 .8 2.5-4.3-2.2-2.1v-.4l2.2-2.1-2.5-4.3-3 .8-.5-.3-.7-2.9H10l-.7 2.9z"/><circle cx="12.4" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </header>
+    <main id="test" aria-label="Typing test">
+      <section class="workspace" id="workspace">
+        <div class="metrics" role="group" aria-label="Live statistics">
+          <span id="counter" title="Submitted words plus a fully matched current word in untimed modes"></span>
+          <span class="speed" title="Correct characters, including spaces, divided by five per minute"><span id="wpm">0</span> wpm</span>
+          <span title="Correct keystrokes as a percentage of all attempts, including missed letters"><span id="acc">100</span>% acc</span>
+          <span id="errors" title="Wrong keys and skipped letters, including corrected mistakes"><span id="err">0</span> err</span>
+        </div>
+        <div id="surface" class="surface" role="group" aria-label="Type the text below">
+          <div class="viewport" aria-hidden="true">
+            <div id="lines" class="lines"></div>
+            <div id="caret" class="caret"></div>
+          </div>
+          <textarea id="capture" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" rows="1" inputmode="text" aria-label="Typing test, current word" aria-describedby="prompt feedback" enterkeyhint="done"></textarea>
+          <span class="sr" id="prompt"></span>
+        </div>
+        <div class="feedback" id="feedback" role="status" aria-atomic="true"></div>
+        <div class="progress-area">
+          <div class="track" role="progressbar" aria-label="Test progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress"></div></div>
+          <button id="finish" hidden title="Press Enter to finish">finish <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 4v8H4m4-4-4 4 4 4"/></svg></button>
+          <span id="paused" role="status" hidden>paused · type to resume</span>
+        </div>
+      </section>
+    </main>
+    <footer id="dock">
+      <nav id="modes" aria-label="Test mode">
+        <button class="pill" data-time="15" aria-label="15 seconds">15</button>
+        <button class="pill" data-time="30" aria-label="30 seconds">30</button>
+        <button class="pill" data-time="60" aria-label="60 seconds">60</button>
+        <button class="pill" data-time="120" aria-label="120 seconds">120</button>
+        <div class="chooser">
+          <button class="pill" id="words" aria-controls="counts" aria-expanded="false">words</button>
+          <div id="counts" class="choice-row" role="group" aria-label="Number of words" hidden></div>
+        </div>
+        <button class="pill" id="quote">quote</button>
+        <button class="pill" id="zen" title="Untimed practice">zen</button>
+      </nav>
+      <div class="keyboard" id="keyboard" role="group" aria-label="On-screen keyboard"></div>
+      <button id="restart" title="Start a new test" aria-keyshortcuts="Shift+Enter">restart<span class="keys-hint"> · shift + enter</span></button>
+    </footer>
+    <main id="results" hidden aria-label="Test results">
+      <section class="score">
+        <div class="score-info reveal">
+          <span id="summary"></span>
+          <span class="best"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M6 3h10v4c0 4-2 7-5 7s-5-3-5-7zM6 5H2c0 4 2 6 5 6m9-6h4c0 4-2 6-5 6m-4 3v5m-4 0h8"/></svg><span id="record"></span></span>
+        </div>
+        <p id="score-credit" class="book-credit reveal"></p>
+        <div id="score-note" hidden></div>
+        <div class="score-grid">
+          <div class="reveal"><strong id="final-wpm"></strong>wpm</div>
+          <div class="reveal"><strong id="final-acc"></strong>accuracy</div>
+          <div class="reveal"><strong id="final-raw"></strong>raw wpm</div>
+          <div class="reveal"><strong id="final-err"></strong>errors</div>
+        </div>
+        <figure class="reveal">
+          <figcaption>words per minute</figcaption>
+          <svg id="chart" role="img" aria-label="Words per minute over time"></svg>
+        </figure>
+        <div class="actions reveal">
+          <button class="pill" id="new-test" aria-keyshortcuts="Shift+Enter"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1.3 6.5M3 3v5h5"/></svg>restart</button>
+          <button class="pill" id="retry">retry text</button>
+        </div>
+        <details class="review" id="review" hidden>
+          <summary id="review-label">review mistakes</summary>
+          <div id="comparisons"></div>
+          <button id="more" hidden>show more</button>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <p id="announcement" role="status" aria-atomic="true" class="sr"></p>
+  <dialog id="practice" aria-labelledby="history-title">
+    <div class="log-sheet">
+      <div class="sheet-head">
+        <h1 id="history-title">practice history</h1>
+        <button class="icon" id="history-close" aria-label="Close practice history" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <p id="log-warning" role="status" hidden></p>
+      <section id="log-list" aria-label="Completed lessons">
+        <div id="log-filters">
+          <div id="filter-modes" class="choice-row" role="group" aria-label="Filter by mode">
+            <button data-filter="all" aria-pressed="true">all</button>
+            <button data-filter="time" aria-pressed="false">time</button>
+            <button data-filter="words" aria-pressed="false">words</button>
+            <button data-filter="quote" aria-pressed="false">quote</button>
+            <button data-filter="zen" aria-pressed="false">zen</button>
+          </div>
+          <label class="log-select">
+            <select id="date-filter" aria-label="Practice dates">
+              <option value="0">all dates</option>
+              <option value="7">last 7 days</option>
+              <option value="30">last 30 days</option>
+              <option value="90">last 90 days</option>
+            </select>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+          </label>
+        </div>
+        <div id="log-empty" hidden>
+          <svg viewBox="0 0 64 38" aria-hidden="true"><path d="M3 23C20 -13 44 51 61 15"/></svg>
+          <h2 id="empty-title">your first lesson starts here</h2>
+          <p id="empty-copy"></p>
+          <button class="pill" id="empty-action">start typing</button>
+        </div>
+        <div id="log-data" hidden>
+          <div class="log-stats" role="group" aria-label="Practice averages">
+            <div><strong id="lesson-total"></strong>lessons</div>
+            <div><strong id="mean-speed"></strong>avg wpm</div>
+            <div><strong id="mean-accuracy"></strong>avg accuracy</div>
+            <div><strong id="total-time"></strong>time typed</div>
+          </div>
+          <div id="trend" hidden>
+            <div class="chart-caption"><span id="trend-label"></span><span id="trend-high"></span></div>
+            <svg id="trend-chart" role="img" aria-labelledby="trend-label"></svg>
+          </div>
+          <div class="log-grid log-labels" aria-hidden="true">
+            <span>date</span><span>test</span><span>wpm</span><span>accuracy</span><span>errors</span><span></span>
+          </div>
+          <div id="lesson-items"></div>
+          <nav id="log-pages" aria-label="History pages" hidden>
+            <button id="previous-page" aria-label="Previous page">← newer</button>
+            <span id="page-count" aria-live="polite"></span>
+            <button id="next-page" aria-label="Next page">older →</button>
+          </nav>
+        </div>
+        <div class="log-foot">
+          <span>Saved in this browser on this device.</span>
+          <button id="log-export" hidden title="Download the filtered lessons as CSV">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3"/></svg>export CSV
+          </button>
+        </div>
+      </section>
+      <section id="lesson" aria-label="Lesson details" hidden>
+        <div class="lesson-heading">
+          <button id="all-lessons">← back</button><span id="lesson-date"></span>
+        </div>
+        <h2 id="lesson-name"></h2>
+        <div class="log-stats">
+          <div><strong id="lesson-wpm"></strong>wpm</div>
+          <div><strong id="lesson-accuracy"></strong>accuracy</div>
+          <div><strong id="lesson-raw"></strong>raw wpm</div>
+          <div><strong id="lesson-errors"></strong>errors</div>
+        </div>
+        <div class="chart-caption">words per minute</div>
+        <svg id="lesson-chart" role="img" aria-label="Words per minute during this lesson"></svg>
+        <div id="lesson-counts"></div>
+        <p id="lesson-credit" class="book-credit"></p>
+        <p id="lesson-text"></p>
+        <p id="lesson-warning" role="status" hidden></p>
+        <div class="lesson-actions">
+          <button class="pill" id="practice-again">practice again</button>
+          <button class="pill" id="keep-test" hidden>cancel</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h1 id="settings-title">settings</h1>
+        <button class="icon" id="settings-close" aria-label="Close settings" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="section">
+        <div class="section-title">theme <span id="theme-name"></span></div>
+        <div id="themes" class="palette" role="group" aria-label="Choose theme"></div>
+      </div>
+      <div class="section">
+        <div class="section-title">test mode</div>
+        <div class="choice-row" id="test-modes" role="group" aria-label="Test mode">
+          <button data-mode="time">time</button>
+          <button data-mode="words">words</button>
+          <button data-mode="quote">quote</button>
+          <button data-mode="zen">zen</button>
+        </div>
+        <div class="choice-row" id="lengths" role="group"></div>
+        <div class="description" id="details" hidden></div>
+      </div>
+      <div class="section switches">
+        <button role="switch" aria-checked="true" id="toggle-keyboard">virtual keyboard<span></span></button>
+        <button role="switch" aria-checked="false" id="toggle-sound">sound effects<span></span></button>
+        <div class="library-setting">
+          <button role="switch" aria-checked="true" id="toggle-online" title="Download book chapters in the background. Your typing and scores stay on this device." aria-describedby="online-hint privacy-hint">fetch new passages<span></span></button>
+          <div id="online-hint">Standard Ebooks via GitHub · <span id="book-status" role="status"></span></div>
+          <div class="sr" id="privacy-hint">Downloads chapters while the app is open. Saved texts work offline. Your typing and scores stay on this device.</div>
+        </div>
+      </div>
+      <p id="note" hidden>Changing mode or length starts a new test.</p>
+      <details class="rules">
+        <summary>how scoring works</summary>
+        <p>Five matching characters count as one word for WPM. Raw WPM includes every typed letter and real separator. Both use at least one second.</p>
+        <p>Accuracy and errors include wrong keys and skipped letters, even after correction. Skipping the same letters again counts again.</p>
+        <p>The counter includes submitted words and a fully matched current word. A single space between words earns credit, even after a typo. Leading and repeated spaces are ignored.</p>
+        <p>In Words and Quote, a correct last word finishes the test. Otherwise, correct it or press Space or Enter to submit. Submitting adds no extra character.</p>
+        <p>Zen records require 15 seconds of active time. Opening History, Settings or the word picker pauses a test until you type again.</p>
+      </details>
+      <button id="settings-start" class="launch start">Start practicing<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v10H4m6-6-6 6 6 6"/></svg></button>
+    </div>
+  </dialog>
+  <script>
+/* SCRIPT */
+  </script>
+</body>
+<!--
+/* FONT LICENSE */
+-->
+</html>

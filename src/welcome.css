@@ -1,0 +1,75 @@
+/* Keep the live region inside the viewport on both screens. */
+#announcement { position:fixed; top:0; left:0; }
+
+/* Launch screen */
+#welcome {
+  min-height:100vh; min-height:100svh; display:grid; place-items:center;
+  padding:max(24px, env(safe-area-inset-top)) var(--safe) max(24px, env(safe-area-inset-bottom));
+  user-select:none; -webkit-user-select:none;
+}
+.welcome-content {
+  display:grid; justify-items:center; min-width:0; width:100%;
+  padding-bottom:3svh; text-align:center; animation:arrive .42s var(--ease);
+}
+body:has(#settings[open]) .welcome-content { visibility:hidden; }
+body:has(#welcome:not([hidden])) #settings::backdrop { background:transparent; backdrop-filter:none; }
+.welcome-keys {
+  display:flex; gap:.15em; font-size:clamp(25px,8.6vw,44px); align-items:center;
+  color:var(--legend); margin-bottom:clamp(26px,5.1svh,52px);
+}
+.welcome-keys span {
+  display:grid; place-items:center; width:2.1em; height:1.92em; border:1px solid var(--edge);
+  background:linear-gradient(var(--cap), var(--rim)); border-radius:.33em;
+  box-shadow:0 .14em 0 -.015em var(--base), 0 .32em .5em -.1em color-mix(in srgb,var(--shade) 16%, transparent),
+    inset 0 1px 0 #ffffff30;
+  font:700 .49em/1 var(--mono); animation:tap-in .42s var(--ease) backwards;
+}
+.welcome-keys span:first-child {
+  border-color:color-mix(in srgb, var(--chosen) 40%,var(--accent));
+  background:linear-gradient(color-mix(in srgb,var(--accent) 87%,var(--cap)),var(--accent)); color:var(--paper);
+  box-shadow:0 .14em 0 -.015em color-mix(in srgb,var(--accent) 55%,var(--shade)), 0 .32em .5em -.1em color-mix(in srgb,var(--shade) 16%,transparent), inset 0 1px 0 #ffffff30;
+}
+.welcome-keys svg { width:1.17em; stroke-width:4.4; }
+.welcome-keys span:nth-child(2) { animation-delay:45ms; }
+.welcome-keys span:nth-child(3) { animation-delay:90ms; }
+.welcome-keys span:nth-child(4) { animation-delay:135ms; }
+.welcome-keys span:nth-child(5) { animation-delay:180ms; }
+.welcome-keys span:nth-child(6) { animation-delay:225ms; }
+@keyframes tap-in { from { opacity:0; transform:translateY(-.45em); } 52% {transform:translateY(.09em);} }
+#welcome-title {
+  font:400 clamp(19px,8.15vw,46px)/1.25 var(--mono); letter-spacing:-.053em;
+  margin-bottom:clamp(27px,4.8svh,46px); color:var(--ink); position:relative;
+}
+#welcome-title::after {
+  content:""; position:absolute; top:.12em; bottom:.12em; width:.068em; right:-.18em;
+  border-radius:2px; background:var(--accent); animation:welcome-caret 1.35s ease-in-out .6s infinite;
+}
+@keyframes welcome-caret { 0%, 35%, 100% { opacity:1; } 65%,80% { opacity:.15; } }
+.welcome-actions { display:flex; justify-content:center; gap:14px; }
+.launch {
+  display:flex; align-items:center; justify-content:center; gap:14px;
+  font:400 14px/1.4 var(--mono); letter-spacing:-.018em; min-height:50px;
+  padding:12px 24px; border:1px solid var(--line); border-radius:99px;
+  transition:transform 180ms var(--ease),background-color 180ms,color 180ms,border-color 180ms;
+}
+.launch svg { width:19px; height:19px; transition:transform .25s var(--ease); flex-shrink:0; }
+.launch.start { background:var(--ink); border-color:var(--ink); color:var(--paper); }
+.launch.tune { color:var(--muted); border-color:color-mix(in srgb,var(--line) 78%,var(--muted)); }
+@media (hover:hover) {
+  .launch:hover { transform:translateY(-2px); }
+  .launch.start:hover { background:var(--chosen); border-color:var(--chosen); }
+  .launch.tune:hover { background:var(--tray); color:var(--ink); }
+  .launch.tune:hover svg { transform:rotate(35deg); }
+}
+.launch:active { transform:translateY(1px); }
+#settings-start { margin-top:22px; min-height:44px; width:100%; font-size:13px; padding:10px; }
+@media (max-width:500px) {
+  .welcome-actions { display:grid; width:min(100%,240px); gap:12px; }
+  .launch { padding:12px 16px; font-size:13px; min-height:47px; }
+}
+@media (max-height:480px) {
+  .welcome-content { padding-bottom:0; }
+  .welcome-keys { font-size:min(8.6vw,30px); margin-bottom:23px; }
+  #welcome-title { font-size:min(8.15vw,32px); margin-bottom:22px; }
+  .launch { min-height:42px; padding-block:9px; }
+}

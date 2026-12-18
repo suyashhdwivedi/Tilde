@@ -1,0 +1,50 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const read = name => fs.readFileSync(path.join(__dirname,name),'utf8');
+
+require('./src/build.cjs');
+const html = read('outputs/Tilde.html');
+const script = html.match(/<script>([\s\S]*?)<\/script>/);
+assert.ok(script,'Missing inline application script');
+new vm.Script(script[1],{filename:'Tilde.html'});
+assert.doesNotMatch(html,/REGULAR_FONT|BOLD_FONT|\/\* (STYLE|SCRIPT|FONT LICENSE) \*\//);
+const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
+assert.equal(new Set(ids).size,ids.length,'Duplicate HTML element ID');
+
+const app = read('src/app.js');
+const start = app.indexOf('const passages = [');
+assert.ok(start>0);
+const shared = [
+  'const counts = [10,25,50,100], storage = {read:()=>({})};',
+  app.slice(start), read('src/stories.js'), read('src/reading.js'),
+  '({builtIn, stories, getChapter, extractChapter, catalog, counts})'
+].join('\n');
+const {builtIn,stories,getChapter,extractChapter,catalog,counts} = vm.runInNewContext(shared);
+assert.ok(stories.length && catalog.size);
+for (const item of catalog.values()) {
+  assert.match(item.url,/^https:\/\/raw\.githubusercontent\.com\/standardebooks\/[a-z0-9_-]+\/master\/src\/epub\/text\/chapter-\d+\.xhtml$/);
+}
+function check(index) {
+  for (const n of counts) {
+    assert.ok(index[n].length,'Missing '+n+'-word practice material');
+    for (const {line} of index[n]) {
+      assert.equal(line.split(' ').length,n);
+      assert.match(line,/^[a-z]+( [a-z]+)*$/);
+    }
+  }
+  assert.ok(index.long.length);
+  for (const {line} of index.quote) assert.match(line,/^[a-zA-Z .,']+$/);
+}
+check(builtIn);
+const sample = '<html><section epub:type="chapter"><p>'+stories[0]+'</p></section></html>';
+const id = catalog.keys().next().value;
+const chapter = getChapter({id, paragraphs:extractChapter(sample)});
+assert.ok(chapter);
+check(chapter.index);
+assert.equal(extractChapter(sample.replace('<p>','<script></script><p>')).length,0);
+assert.equal(extractChapter('invalid response').length,0);
+assert.equal(getChapter({id:'unknown',paragraphs:[stories[0]]}),undefined);
+console.log('Passed offline checks for the HTML bundle, '+catalog.size+' chapter URLs and all word counts.');
