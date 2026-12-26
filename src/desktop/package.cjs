@@ -14,6 +14,7 @@ const app = html.replace('</head>','<style>.page, #welcome { min-height:calc(100
   .replace(/  const link=document\.createElement\('a'\);[\s\S]*?URL\.revokeObjectURL\(link\.href\),10000\);/, "  window.chrome.webview.postMessage('csv:'+csv);")
   .replace('root.ontransitionend = e =>', "window.chrome?.webview?.postMessage(name);\n  root.ontransitionend = e =>");
 fs.writeFileSync('desktop.html',app);
+fs.writeFileSync('Policy.txt',require('../policy.cjs')(app,require('../../supabase.json').url));
 fs.writeFileSync('Notices.txt', ['Microsoft WebView2 SDK',fs.readFileSync('sdk/LICENSE.txt','utf8'),fs.readFileSync('sdk/NOTICE.txt','utf8'),fs.readFileSync('../third-party.txt','utf8'),'Space Mono',fs.readFileSync('../OFL.txt','utf8')].join('\r\n\r\n'));
 async function icon(){
  const {chromium}=require('playwright-core');

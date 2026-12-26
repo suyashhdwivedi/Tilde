@@ -19,3 +19,5 @@ body:has(#account[open]) #welcome > * {visibility:hidden} body:has(#welcome:not(
 
 .version{font:12px var(--mono);color:var(--chosen)}
 #account #guest{border:0;padding:4px}
+
+#google svg{stroke:none}

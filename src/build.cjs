@@ -3,7 +3,9 @@ const path = require('node:path');
 fs.mkdirSync(path.join(__dirname, '../outputs'), {recursive: true});
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
 const font = file => fs.readFileSync(path.join(__dirname, file + '.ttf')).toString('base64');
-const config = require('../supabase.json');
+const {url,publishableKey} = require('../supabase.json');
+const config = {url,publishableKey};
+if (typeof url!=='string'||typeof publishableKey!=='string') throw Error('Account settings must be strings');
 if ((config.url || config.publishableKey) && (!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(config.url) ||
     !/^sb_publishable_[a-zA-Z0-9_-]+$/.test(config.publishableKey))) throw Error('Use the Supabase project URL and a public sb_publishable_ key only.');
 const sdk = read('sdk.js');

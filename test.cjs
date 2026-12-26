@@ -59,4 +59,5 @@ for (const letter of 'abcdefghijklmnopqrstuvwxyz') {
 assert.equal(coach.priorities({a:[5,0],b:[40,1],c:[10,2]}).join(''),'cb');
 assert.equal(coach.localDay(new Date(2026,2,9))-coach.localDay(new Date(2026,2,8)),1);
 console.log('Passed focus passages, priority ranking and calendar checks.');
-
+// The shared interface must build without a public website package.
+assert.doesNotMatch(html, /<link[^>]+rel="canonical"|google-site-verification|class="site-links"/);

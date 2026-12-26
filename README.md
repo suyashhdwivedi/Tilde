@@ -1,8 +1,10 @@
-# ~tilde 2.0
+# ~tilde for Windows
 
 Practice typing with short stories and book excerpts. Pick a target, type at your own pace, and revisit any lesson to see where your speed or accuracy changed. No account is required.
 
 ![A timed practice session in the Midnight theme with live speed, accuracy and a virtual keyboard](images/practice.png)
+
+This repository contains the Windows app and its shared typing interface. The [hosted version](https://typetilde.pages.dev/) is maintained separately.
 
 ## Accounts
 
@@ -20,7 +22,7 @@ Letter counts include corrected attempts and case errors. Skipped letters, extra
 
 [Download Tilde for Windows](https://github.com/suyashhdwivedi/Tilde/releases/latest/download/Tilde.exe) or [build the app](#build-the-windows-app) from this repository.
 
-- **Windows x64** — Open `Tilde.exe`. The app uses Microsoft Edge WebView2. The executable is unsigned.
+- **Windows x64** — Open `Tilde.exe`. The app uses Microsoft Edge WebView2. The executable is unsigned. To check your download, compare the output of `Get-FileHash .\Tilde.exe -Algorithm SHA256` with [SHA256SUMS.txt](https://github.com/suyashhdwivedi/Tilde/releases/latest/download/SHA256SUMS.txt).
 - **Web** — [Practice in your browser](https://typetilde.pages.dev/).
 
 Choose **Start practicing** or press **Enter** on the welcome screen. The timer starts on your first keystroke. Open **Tune settings** to change the theme, keyboard, sound or background downloads.
@@ -49,7 +51,7 @@ Clone this repository or extract the source ZIP. Open PowerShell in the folder c
 .\Build.ps1
 ```
 
-The script creates `outputs\Tilde.exe` and `outputs\Tilde.html`. Close a running copy of the output executable before rebuilding it. The unsigned Windows x64 app uses the Microsoft Edge WebView2 Runtime installed on the computer.
+The script creates `outputs\Tilde.exe` and its local interface in `outputs\Tilde.html`. Close a running copy of the output executable before rebuilding it. The unsigned Windows x64 app uses the Microsoft Edge WebView2 Runtime installed on the computer.
 
 ## Run the offline checks
 
@@ -79,12 +81,24 @@ Guest history and preferences stay on the device. Account history also syncs to 
 
 When **Settings → Fetch new passages** is enabled, the app requests selected Standard Ebooks chapters from `raw.githubusercontent.com` over HTTPS. It sends no typed text, scores, or lesson history. The server receives ordinary network request information. Downloads are enabled by default. The switch stops new requests and keeps saved text available offline. The book list and author credits are in `src/stories.js`.
 
+## Optional integration tests
+
+Install Chrome and run the following after building on Windows. These tests use mocked authentication and disposable local PostgreSQL. They never need a real account.
+
+```powershell
+npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.66.0 @electric-sql/pglite@0.6.4
+node auth-test.cjs
+node practice-test.cjs
+node database-test.cjs
+```
+
 ## Build assets
 
 - The Space Mono fonts and their license are in `src` and `src/OFL.txt`.
 - The Windows build uses three Microsoft WebView2 SDK 1.0.4402.50 libraries. The required binaries and their license and notices are included under `src/desktop/sdk`. The installed WebView2 Runtime is separate.
 - The build reuses the included `src/desktop/tilde.ico`. To regenerate it after editing the SVG favicon, install Chrome and the optional `playwright-core` package. From the project root run `node src/build.cjs`, then `node src/desktop/package.cjs --refresh-icon`, then rebuild the Windows app.
-- Compiling again can change executable metadata. The web bundle and packaged desktop resources can be compared independently.
+- Compiling again can change executable metadata. The local HTML and packaged desktop resources can be compared independently.
+
 ## Author
 
 Developed by [Suyash Dwivedi](https://github.com/suyashhdwivedi).

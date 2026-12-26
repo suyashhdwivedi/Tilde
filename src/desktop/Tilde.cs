@@ -15,9 +15,9 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyDescription("~tilde typing practice")]
 [assembly: AssemblyCompany("Tilde")]
 [assembly: AssemblyProduct("~tilde")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
-[assembly: AssemblyInformationalVersion("2.0.0")]
+[assembly: AssemblyVersion("2.0.1.0")]
+[assembly: AssemblyFileVersion("2.0.1.0")]
+[assembly: AssemblyInformationalVersion("2.0.1")]
 
 internal static class Program
 {
@@ -138,6 +138,7 @@ internal sealed class TildeWindow : Form
             settings.IsPasswordAutosaveEnabled = false;
             settings.IsGeneralAutofillEnabled = false;
             settings.AreHostObjectsAllowed = false;
+            view.FrameNavigationStarting += (s,a) => a.Cancel = true;
             view.NewWindowRequested += (s,a) => a.Handled = true;
             view.PermissionRequested += (s,a) => a.State = CoreWebView2PermissionState.Deny;
             view.NavigationStarting += (s,a) => { if (a.Uri != AppUrl) a.Cancel = true; };
@@ -171,11 +172,11 @@ internal sealed class TildeWindow : Form
         if (e.Request.Uri == AppUrl)
         {
             string headers = "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\n" +
-                "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:; connect-src "+Project+" https://raw.githubusercontent.com/standardebooks/; frame-ancestors 'none'; base-uri 'none'; form-action 'none'\r\n";
+                "X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: "+Policy+"\r\n";
             e.Response = environment.CreateWebResourceResponse(new MemoryStream(app,false),200,"OK",headers);
         }
-        else if(Project.Length>0 && (e.Request.Uri.StartsWith(Project+"/auth/v1/",StringComparison.Ordinal) ||
-                e.Request.Uri.StartsWith(Project+"/rest/v1/tilde_lessons",StringComparison.Ordinal)) &&
+        else if(Project.Length>0 && (e.Request.Method=="GET" || e.Request.Method=="POST" || e.Request.Method=="OPTIONS") && (e.Request.Uri.StartsWith(Project+"/auth/v1/",StringComparison.Ordinal) ||
+                e.Request.Uri.Split('?')[0]==Project+"/rest/v1/tilde_lessons") &&
                 (e.Request.Method=="OPTIONS" || e.ResourceContext==CoreWebView2WebResourceContext.Fetch ||
                  e.ResourceContext==CoreWebView2WebResourceContext.XmlHttpRequest))return;
         else if (e.Request.Method == "GET" &&
@@ -188,6 +189,7 @@ internal sealed class TildeWindow : Form
         else if (!e.Request.Uri.StartsWith("blob:"+AppUrl,StringComparison.Ordinal) && !e.Request.Uri.StartsWith("data:",StringComparison.Ordinal))
             e.Response = environment.CreateWebResourceResponse(null,404,"Not Found","Content-Type: text/plain");
     }
+    static readonly string Policy = System.Text.Encoding.UTF8.GetString(Program.Read("Policy.txt"));
     static readonly string Project = System.Text.Encoding.UTF8.GetString(Program.Read("Project.txt")).Trim();
     const string Callback = "http://127.0.0.1:47853/tilde/";
     System.Net.Sockets.TcpListener pendingLogin;
@@ -201,8 +203,8 @@ internal sealed class TildeWindow : Form
             uri.GetLeftPart(UriPartial.Path)!=Project+"/auth/v1/authorize" ||
             uri.UserInfo.Length!=0 || uri.Fragment.Length!=0) return;
         var query = System.Web.HttpUtility.ParseQueryString(uri.Query);
-        if (query["provider"]!="google" || query["redirect_to"]!=Callback ||
-            String.IsNullOrEmpty(query["code_challenge"]) ||
+        if (query.Count!=4 || query["provider"]!="google" || query["redirect_to"]!=Callback ||
+            !System.Text.RegularExpressions.Regex.IsMatch(query["code_challenge"]??"", @"\A[A-Za-z0-9_-]{43}\z") ||
             !String.Equals(query["code_challenge_method"],"s256",StringComparison.OrdinalIgnoreCase)) return;
         if(pendingLogin!=null)pendingLogin.Stop();
         var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,47853);
@@ -230,9 +232,11 @@ internal sealed class TildeWindow : Form
                         size+=n;
                         request=System.Text.Encoding.ASCII.GetString(buffer,0,size);
                     }
-                    if (!request.StartsWith("GET /tilde/?",StringComparison.Ordinal) ||
+                    if (!request.EndsWith("\r\n\r\n",StringComparison.Ordinal) ||
+                        !request.StartsWith("GET /tilde/?",StringComparison.Ordinal) ||
                         request.IndexOf("\r\nHost: 127.0.0.1:47853\r\n",StringComparison.OrdinalIgnoreCase)<0)continue;
                     var fields=System.Web.HttpUtility.ParseQueryString(request.Split(' ')[1].Substring(8));
+                    if(fields["code"]!=null && fields["error"]!=null)continue;
                     var value=fields["code"]??"";
                     if(System.Text.RegularExpressions.Regex.IsMatch(value,@"\A[a-zA-Z0-9_-]{16,256}\z"))code=value;
                     else if(fields["error"]==null)continue;
@@ -256,6 +260,7 @@ internal sealed class TildeWindow : Form
         if (closing || e.Source != AppUrl) return;
         string theme;
         try {theme = e.TryGetWebMessageAsString();} catch {return;}
+        if (String.IsNullOrEmpty(theme)) return;
         if (theme=="cancel-google") {
             var old=pendingLogin;
             pendingLogin=null;

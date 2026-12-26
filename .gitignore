@@ -18,3 +18,16 @@ node_modules/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+/src/desktop/Policy.txt
+
+# Keep deployments and private release archives outside this repository.
+/site/
+/docs/index.html
+/docs/google*.html
+/google*.html
+/_headers
+/privacy.html
+*.zip
+*.bundle
+/Tilde.exe
