@@ -52,6 +52,7 @@ function updateWarning() {
 }
 async function persistLesson({summary,details}, downloaded=false) {
   const id = summary.id;
+  if (!rememberPractice()) return;
   try {
     const db = await database();
     await new Promise((resolve,reject) => {
@@ -92,6 +93,8 @@ function saveLesson(ms, score, samples) {
   };
   const record = {summary, details:{id, books:state.books.slice(), passages:state.passages.slice(), reached:current().group + 1, samples}};
   unsaved.set(id, record);
+  if (!rememberPractice()) return;
+  queueNewLesson(id);
   // Journal first to survive closing the file before the transaction finishes.
   // If IndexedDB is unavailable this copy remains the persistent fallback.
   try { localStorage.setItem(journalPrefix + id, JSON.stringify(record)); }
@@ -99,6 +102,7 @@ function saveLesson(ms, score, samples) {
   persistLesson(record);
 }
 function restoreJournal() {
+  if (!rememberPractice()) return;
   const rows = [];
   try {
     for (let i=0; i<localStorage.length; i++) {
@@ -118,6 +122,7 @@ async function allLessons() {
   restoreJournal();
   const pendingCopies = Array.from(unsaved.values());
   const index = new Map();
+  if (!rememberPractice()) return pendingCopies.map(r=>r.summary).sort((a,b)=>b.date-a.date);
   try {
     const stored = await loadRecords(await database(), 'lessons');
     for (const row of stored) if (validSummary(row)) index.set(row.id, row);

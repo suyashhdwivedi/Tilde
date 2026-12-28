@@ -15,9 +15,9 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyDescription("~tilde typing practice")]
 [assembly: AssemblyCompany("Tilde")]
 [assembly: AssemblyProduct("~tilde")]
-[assembly: AssemblyVersion("2.0.1.0")]
-[assembly: AssemblyFileVersion("2.0.1.0")]
-[assembly: AssemblyInformationalVersion("2.0.1")]
+[assembly: AssemblyVersion("2.0.2.0")]
+[assembly: AssemblyFileVersion("2.0.2.0")]
+[assembly: AssemblyInformationalVersion("2.0.2")]
 
 internal static class Program
 {
@@ -176,7 +176,8 @@ internal sealed class TildeWindow : Form
             e.Response = environment.CreateWebResourceResponse(new MemoryStream(app,false),200,"OK",headers);
         }
         else if(Project.Length>0 && (e.Request.Method=="GET" || e.Request.Method=="POST" || e.Request.Method=="OPTIONS") && (e.Request.Uri.StartsWith(Project+"/auth/v1/",StringComparison.Ordinal) ||
-                e.Request.Uri.Split('?')[0]==Project+"/rest/v1/tilde_lessons") &&
+                e.Request.Uri.Split('?')[0]==Project+"/rest/v1/tilde_lessons" ||
+                e.Request.Uri.Split('?')[0]==Project+"/rest/v1/rpc/tilde_privacy"  ) &&
                 (e.Request.Method=="OPTIONS" || e.ResourceContext==CoreWebView2WebResourceContext.Fetch ||
                  e.ResourceContext==CoreWebView2WebResourceContext.XmlHttpRequest))return;
         else if (e.Request.Method == "GET" &&
@@ -268,6 +269,11 @@ internal sealed class TildeWindow : Form
             return;
         }
         if (theme.StartsWith("google:",StringComparison.Ordinal)) { Google(theme.Substring(7)); return; }
+        if (theme.StartsWith("json:{",StringComparison.Ordinal))
+        {
+            BeginInvoke((Action)delegate { if (!closing) SaveExport(theme.Substring(5),true); });
+            return;
+        }
         if (theme.StartsWith("csv:\"Completed (UTC)\",\"Mode\",",StringComparison.Ordinal))
         {
             string csv = theme.Substring(4);
@@ -295,27 +301,28 @@ internal sealed class TildeWindow : Form
         DwmSetWindowAttribute(Handle,35,ref caption,4);
         DwmSetWindowAttribute(Handle,36,ref text,4);
     }
-    void SaveExport(string csv)
+    void SaveExport(string csv,bool json=false)
     {
         using (var dialog = new SaveFileDialog())
         {
-            dialog.FileName = "tilde-practice-"+DateTime.Now.ToString("yyyy-MM-dd")+".csv";
-            dialog.Filter = "CSV file (*.csv)|*.csv";
+            string extension = json ? "json" : "csv";
+            dialog.FileName = "tilde-practice-"+DateTime.Now.ToString("yyyy-MM-dd")+"."+extension;
+            dialog.Filter = json ? "JSON file (*.json)|*.json" : "CSV file (*.csv)|*.csv";
             dialog.Title = "Export practice history";
-            dialog.DefaultExt = "csv";
+            dialog.DefaultExt = extension;
             dialog.AddExtension = true;
             dialog.OverwritePrompt = true;
             dialog.RestoreDirectory = true;
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
-            if (!String.Equals(Path.GetExtension(dialog.FileName),".csv",StringComparison.OrdinalIgnoreCase))
+            if (!String.Equals(Path.GetExtension(dialog.FileName),"."+extension,StringComparison.OrdinalIgnoreCase))
             {
-                MessageBox.Show(this,"Use a .csv filename to export your history.",Text,MessageBoxButtons.OK,MessageBoxIcon.Information);
+                MessageBox.Show(this,"Use a ."+extension+" filename for this export.",Text,MessageBoxButtons.OK,MessageBoxIcon.Information);
                 return;
             }
             try { File.WriteAllText(dialog.FileName,csv,new System.Text.UTF8Encoding(true)); }
             catch (Exception ex)
             {
-                MessageBox.Show(this,"The CSV could not be saved.\n\n"+ex.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                MessageBox.Show(this,"The export could not be saved.\n\n"+ex.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
             }
         }
     }

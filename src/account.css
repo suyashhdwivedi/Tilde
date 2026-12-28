@@ -21,3 +21,28 @@ body:has(#account[open]) #welcome > * {visibility:hidden} body:has(#welcome:not(
 #account #guest{border:0;padding:4px}
 
 #google svg{stroke:none}
+
+#account{width:min(448px,94vw)}
+#account .launch + .launch{margin-top:9px}
+.notice-links{display:flex;gap:16px;flex-wrap:wrap;margin:13px 0 18px}
+.notice-links button,#data-panel button,#decline{font:14px/1.5 var(--sans);color:var(--chosen);padding:5px 0;text-decoration:underline;text-underline-offset:3px}
+#data-panel{border-top:1px solid var(--line);padding-top:15px;margin-top:18px;font:14px/1.5 var(--sans)}
+#data-panel summary{cursor:pointer;font-weight:600}
+#data-panel button{display:block;text-align:left;text-decoration:none;padding:8px 0}
+#data-panel button:hover{text-decoration:underline}
+#account #sync-explainer,#account #device-state{font-size:13px}
+#decision p,.legal-copy{font:15px/1.65 var(--sans);overflow-wrap:anywhere}
+#decision p{margin:16px 0}
+#decision .launch{font-size:13px;min-height:42px;padding:9px 16px}
+.legal-dialog{width:min(680px,94vw)}
+.legal-dialog .sheet-head{position:sticky;top:0;padding:16px 22px;border-bottom:1px solid var(--line);background:var(--paper)}
+.legal-dialog button{color:var(--chosen);padding:8px}
+.legal-copy h2{margin:20px 0 5px;font-size:17px}
+#account #google{background:#fff;color:#1f1f1f;border:1px solid #747775;font:500 14px Arial,sans-serif}
+#account #google svg{width:20px;height:20px}
+#account #google:hover{background:#f1f5fe}
+#account [hidden]{display:none!important}
+
+#manage-data{margin-top:14px;color:var(--muted);font:13px/1.5 var(--sans);padding:7px 10px;border-radius:12px}
+#manage-data:hover{color:var(--chosen);text-decoration:underline;text-underline-offset:3px}
+#data-panel p{margin-bottom:8px}

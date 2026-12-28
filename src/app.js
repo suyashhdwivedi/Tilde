@@ -20,7 +20,7 @@ const storage = {
   read(name) {
     let disk = {};
     try {
-      const data = JSON.parse(localStorage.getItem(profileKey(name)));
+      const data = rememberPractice() ? JSON.parse(localStorage.getItem(profileKey(name))) : null;
       if (data && typeof data === 'object' && !Array.isArray(data)) disk = data;
     } catch { /* This tab can still hold unsaved changes. */ }
     if (name !== 'bests') return pending.get(name) || disk;
@@ -33,6 +33,7 @@ const storage = {
     return bests;
   },
   save(name, data) {
+    if(!rememberPractice()){ pending.set(name,{...data}); return true; }
     try {
       localStorage.setItem(profileKey(name), JSON.stringify(data));
       pending.delete(name);
@@ -49,12 +50,12 @@ const prefs = {
   theme: choose(Object.keys(palettes), saved.theme, 'paper'),
   mode: choose(modes, saved.mode, 'time'),
   time: choose(times, saved.time, 60), count: choose(counts, saved.count, 25),
-  keyboard: saved.keyboard !== false, sound: saved.sound === true, online: saved.online !== false
+  keyboard: saved.keyboard !== false, sound: saved.sound === true, online: saved.fetchApproved === '2.0.2' && saved.online === true
 };
 let normalMode = prefs.mode;
 function save() {
   if (prefs.mode !== 'focus') normalMode = prefs.mode;
-  return storage.save('preferences', {...prefs, mode:normalMode});
+  return storage.save('preferences', {...prefs,fetchApproved:'2.0.2',mode:normalMode});
 }
 const modeKey = () => prefs.mode === 'time' ? 'time-' + prefs.time :
   prefs.mode === 'words' ? 'words-' + prefs.count : prefs.mode;

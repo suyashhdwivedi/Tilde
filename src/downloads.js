@@ -100,10 +100,10 @@ function initReading() {
     else stopDownloads();
   };
   window.addEventListener('storage',e=>{
-    if (e.key!=='typeflow.v1.preferences' || !e.newValue) return;
+    if (e.key!==profileKey('preferences') || !e.newValue) return;
     let saved;
     try { saved = JSON.parse(e.newValue); } catch { return; }
-    if (typeof saved?.online!=='boolean' || prefs.online===saved.online) return;
+    if (saved?.fetchApproved!=='2.0.2'||typeof saved?.online!=='boolean' || prefs.online===saved.online) return;
     prefs.online = saved.online;
     if (prefs.online) scheduleChapter(1000);
     else stopDownloads();

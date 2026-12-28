@@ -6,9 +6,11 @@ Practice typing with short stories and book excerpts. Pick a target, type at you
 
 This repository contains the Windows app and its shared typing interface. The [hosted version](https://typetilde.pages.dev/) is maintained separately.
 
-## Accounts
+## Accounts and privacy
 
-Sign in with Google from the welcome screen or Settings. New signed-in lessons sync between Windows and the site. Guest lessons stay separate and local. See [account setup](ACCOUNTS.md) for the required Supabase project and Google provider. With empty configuration only guest mode is available. Rebuild the pinned SDK with `npm ci` then `node bundle.cjs` if dependencies change.
+Guest practice starts in memory. Choose **Privacy & data** to remember practice or clear this profile. Google sign-in alone leaves sync off. Adults can enable sync separately on each device. This downloads cloud history and uploads new completed lessons. Pausing cancels queued uploads. Lessons completed while paused stay local.
+
+Update every device to 2.0.2 before enabling sync. Older versions cannot upload. Local records from older versions remain available when you enable storage. Export before clearing data. See [account setup](ACCOUNTS.md), [privacy](https://typetilde.pages.dev/privacy) and [terms](https://typetilde.pages.dev/terms).
 
 ## Typing coach
 
@@ -77,9 +79,9 @@ This rebuilds the HTML, checks script syntax and the typing library, and exercis
 
 ## Data and connectivity
 
-Guest history and preferences stay on the device. Account history also syncs to Supabase. The desktop profile is under `%LOCALAPPDATA%\Tilde\Profile`. Browser storage is separate. The older `typeflow.v1.` keys preserve existing preferences when upgrading.
+Guest history and preferences stay on the device. Only newly queued lessons sync to Supabase after the adult opt-in. The desktop profile is under `%LOCALAPPDATA%\Tilde\Profile`. Browser storage is separate. The older `typeflow.v1.` keys preserve existing preferences when upgrading.
 
-When **Settings → Fetch new passages** is enabled, the app requests selected Standard Ebooks chapters from `raw.githubusercontent.com` over HTTPS. It sends no typed text, scores, or lesson history. The server receives ordinary network request information. Downloads are enabled by default. The switch stops new requests and keeps saved text available offline. The book list and author credits are in `src/stories.js`.
+When **Settings → Fetch new passages** is enabled, the app requests selected Standard Ebooks chapters from `raw.githubusercontent.com` over HTTPS. It sends no typed text, scores, or lesson history. The server receives ordinary network request information. Downloads start off. The switch stops new requests and keeps saved text available offline. The book list and author credits are in `src/stories.js`.
 
 ## Optional integration tests
 

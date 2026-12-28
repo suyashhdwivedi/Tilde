@@ -31,6 +31,7 @@
         <button id="start-practice" class="launch start">Start practicing<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v10H4m6-6-6 6 6 6"/></svg></button>
         <button id="tune-settings" class="launch tune" aria-haspopup="dialog" aria-controls="settings">Tune settings<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.8 6.2-3-.8-2.6 4.3 2.2 2.1v.4l-2.2 2.1 2.6 4.3 3-.8.5.3.7 2.9h4.9l.7-2.9.5-.3 3 .8 2.5-4.3-2.2-2.1v-.4l2.2-2.1-2.5-4.3-3 .8-.5-.3-.7-2.9H10l-.7 2.9z"/><circle cx="12.4" cy="12" r="3"/></svg></button>
       </div>
+      <button id="manage-data" aria-haspopup="dialog">Session only · Privacy &amp; data</button>
       <!-- SITE LINKS -->
     </div>
   </main>
@@ -177,7 +178,7 @@
           </nav>
         </div>
         <div class="log-foot">
-          <span id="storage-note">Saved in this browser on this device.</span>
+          <span id="storage-note">Session only · choose storage in Account &amp; data.</span>
           <button id="log-export" hidden title="Download the filtered lessons as CSV">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3"/></svg>export CSV
           </button>
@@ -215,7 +216,8 @@
         <h1 id="settings-title">settings <small class="version">v2.0</small></h1>
         <button class="icon" id="settings-close" aria-label="Close settings" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
-      <button id="settings-account" class="profile-link" aria-haspopup="dialog">Sign in to sync</button>
+      <button id="settings-account" class="profile-link" aria-haspopup="dialog">Account &amp; data</button>
+      <div class="notice-links"><button data-read="privacy">Privacy policy</button><button data-read="terms">Terms of service</button></div>
       <div class="section">
         <div class="section-title">theme <span id="theme-name"></span></div>
         <div id="themes" class="palette" role="group" aria-label="Choose theme"></div>
@@ -235,8 +237,8 @@
         <button role="switch" aria-checked="true" id="toggle-keyboard">virtual keyboard<span></span></button>
         <button role="switch" aria-checked="false" id="toggle-sound">sound effects<span></span></button>
         <div class="library-setting">
-          <button role="switch" aria-checked="true" id="toggle-online" title="Download book chapters in the background. Guest history stays on this device." aria-describedby="online-hint privacy-hint">fetch new passages<span></span></button>
-          <div id="online-hint">Standard Ebooks via GitHub · <span id="book-status" role="status"></span></div>
+          <button role="switch" aria-checked="false" id="toggle-online" title="Download book chapters in the background. Guest history stays on this device." aria-describedby="online-hint privacy-hint">fetch new passages<span></span></button>
+          <div id="online-hint">GitHub receives your IP to load Standard Ebooks. · <span id="book-status" role="status"></span></div>
           <div class="sr" id="privacy-hint">Downloads chapters while the app is open. Saved texts work offline. Guest history stays on this device.</div>
         </div>
       </div>

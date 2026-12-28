@@ -5,10 +5,13 @@
       <button type="button" class="icon" id="account-close" aria-label="Close account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
     <p id="account-sub">Sync new lessons between Windows and the web. Guest history stays on this device.</p>
+    <div class="notice-links"><button data-read="privacy">Privacy policy</button><button data-read="terms">Terms of service</button></div>
     <div id="account-user" hidden>
       <strong id="identity"></strong>
       <p id="sync-status" role="status"></p>
-      <button id="sync-now" class="launch start">Sync now</button>
+      <p id="sync-explainer">Sync keeps a copy here, downloads existing cloud history and sends new completed lessons, including passages, scores and speed samples. Offline lessons queue until reconnection. Pausing cancels pending uploads on this device. Transfers already sent may finish.</p>
+      <button id="sync-toggle" class="launch tune">Enable sync</button>
+      <button id="sync-now"  class="launch start">Sync now</button>
       <button id="logout" class="text-link">Sign out on this device</button>
     </div>
     <button type="button" id="google" class="launch tune">
@@ -19,7 +22,29 @@
         <path fill="#ea4335" d="M12 5.35c1.62 0 3.08.56 4.23 1.66l3.15-3.14A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.94 6.06l3.68 2.85A6.6 6.6 0 0 1 12 5.35"/>
       </svg>Continue with Google
     </button>
-    <p id="account-message" role="status"></p>
+    <details id="data-panel">
+      <summary>Privacy &amp; data</summary>
+      <p id="device-state"></p>
+      <button id="remember"></button>
+      <button id="export-device">Export this profile · JSON</button>
+      <button id="clear-books">Clear downloaded passages</button>
+      <button id="clear-device">Clear local history</button>
+      <div id="cloud-tools" hidden>
+        <button id="export-cloud">Export account and cloud history · JSON</button>
+        <button id="disconnect">Disconnect Google</button>
+        <button id="clear-cloud">Delete cloud history</button>
+        <button id="erase-account">Delete Tilde account</button>
+      </div>
+      <button id="forget">Forget this profile on this device</button>
+      <p>For privacy requests, contact tildesupport@googlegroups.com. Never send sign-in codes.</p>
+    </details>
+    <p id="account-message"  role="status"></p>
     <button id="guest" type="button" class="text-link">Continue as guest</button>
   </div>
 </dialog>
+
+<dialog id="decision" aria-labelledby="decision-title" aria-describedby="decision-copy">
+ <div class="sheet"><h1 id="decision-title"></h1><p id="decision-copy"></p>
+ <div class="sheet-head"><button id="decline" autofocus>Cancel</button><button id="accept" class="launch start"></button></div></div>
+</dialog>
+<!-- NOTICES -->
