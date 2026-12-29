@@ -1,3 +1,10 @@
+# 2.1.0
+
+- Switch between letters, numbers and symbols on the on-screen keyboard. Use Enter to finish Zen or submit a final word.
+- Retain unchanged letters and update the caret without forcing layout at each line break.
+- Pause optional reading downloads when hidden. Defer background sync until visible and load detailed practice insights on demand.
+- Keep the same scoring rules, saved practice history and existing privacy choices.
+
 # 2.0.2
 
 - Practice in memory by default. Turn on remembering to see old local history and save future lessons.

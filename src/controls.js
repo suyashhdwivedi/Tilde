@@ -73,7 +73,7 @@ function syncControls() {
   } else text('details', mode === 'focus' ? 'Targeted practice. Restart to return to your usual mode.' : mode === 'quote' ? 'Type a short quote with capitals and punctuation.' : 'Press Enter to finish. Best scores require 15 seconds.');
   for (const name of ['keyboard','sound']) $('toggle-' + name).setAttribute('aria-checked', prefs[name]);
   $('keyboard').hidden = !prefs.keyboard;
-  for (const b of $('keyboard').querySelectorAll('.punctuation')) b.hidden = mode !== 'quote';
+
   $('note').hidden = !state || (state.phase !== 'running' && state.phase !== 'paused');
 }
 function closeCounts() {
@@ -173,8 +173,12 @@ function initControls() {
   surface.addEventListener('click', () => capture.focus({preventScroll:true}));
   window.addEventListener('blur', pause);
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-  const refresh = () => state?.phase === 'finished' ? drawChart() : measure();
-  new ResizeObserver(() => { if (!$('test').hidden) measure(); }).observe(surface);
+  let resizeFrame;
+  const refresh = () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => state?.phase === 'finished' ? drawChart() : measure());
+  };
+  new ResizeObserver(() => { if (!$('test').hidden) refresh(); }).observe(surface);
   window.addEventListener('resize', refresh);
   document.fonts.ready.then(refresh);
 }

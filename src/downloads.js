@@ -47,7 +47,7 @@ async function readChapter(response) {
 }
 function scheduleChapter(delay) {
   clearTimeout(refreshTimer);
-  if (prefs.online && navigator.onLine && !download && !loadingCache) refreshTimer = setTimeout(fetchChapter,delay);
+  if (prefs.online && !document.hidden && navigator.onLine && !download && !loadingCache) refreshTimer = setTimeout(fetchChapter,delay);
   showShelf();
 }
 function stopDownloads() {
@@ -56,7 +56,7 @@ function stopDownloads() {
   showShelf();
 }
 async function fetchChapter() {
-  if (!prefs.online || !navigator.onLine || download) return;
+  if (document.hidden || !prefs.online || !navigator.onLine || download) return;
   const controller = download = new AbortController();
   const timeout = setTimeout(()=>controller.abort(),10000);
   showShelf();
@@ -108,6 +108,7 @@ function initReading() {
     if (prefs.online) scheduleChapter(1000);
     else stopDownloads();
   });
+  document.addEventListener('visibilitychange', () => document.hidden ? stopDownloads() : scheduleChapter(300));
   window.addEventListener('offline',stopDownloads);
   window.addEventListener('online',()=>scheduleChapter(300));
   window.addEventListener('pagehide',stopDownloads);

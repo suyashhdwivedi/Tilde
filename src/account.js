@@ -78,13 +78,13 @@ function syncable(id,summary,details){
 }
 let nextSync=0;
 function scheduleSync(){
-  if(!syncChoice())return;
+  if(document.hidden || !syncChoice())return;
   clearTimeout(syncTimer);
   syncTimer=setTimeout(syncLessons,Math.max(300,nextSync-Date.now()));
 }
 function syncLessons(){
   const ticket=syncChoice();
-  if(!ticket||!client)return;
+  if(document.hidden || !ticket||!client)return;
   if(syncTask){repeatSync=true;return syncTask}
   if(Date.now()<nextSync){scheduleSync();return}
   nextSync=Date.now()+5000;
@@ -260,6 +260,7 @@ function initAccount(){
     text('sign-in','Account');
     text('settings-account','Account & data');
     syncStatus(syncChoice()?'Checking for new lessons…':'Sync off · no automatic uploads');
+    document.addEventListener('visibilitychange',()=>document.hidden ? clearTimeout(syncTimer) : scheduleSync());
     window.addEventListener('online',scheduleSync);
     window.addEventListener('focus',scheduleSync);
   }

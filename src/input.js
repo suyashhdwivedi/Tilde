@@ -25,7 +25,20 @@ function tapKey(key) {
   light(key, true, id);
   setTimeout(() => light(key, false, id), 82);
 }
+
+function setKeyboardLayer(layer) {
+  shifted = false;
+  light('Shift', false, 'latch');
+  if ($('keyboard').dataset.layer === String(layer)) return;
+  for (const node of keys.values()) node.hidden = !node.dataset.layers.includes(String(layer));
+  $('keyboard').dataset.layer = layer;
+}
 function virtualInput(key) {
+  if (key === 'More') key = '123';
+  if (['ABC','123','#+='].includes(key)) {
+    setKeyboardLayer(['ABC','123','#+='].indexOf(key));
+    return;
+  }
   if (key === 'Shift') {
     shifted = !shifted;
     light(key, false, 'latch');
@@ -36,21 +49,28 @@ function virtualInput(key) {
   type(key);
 }
 function initKeyboard() {
-  const letters = ['qwertyuiop'.split(''), 'asdfghjkl'.split(''), ['Shift', ...'zxcvbnm', 'Backspace'], [',', ' ', '.', "'"]];
-  for (const row of letters) {
+  // Layers share key nodes so a held pointer or Backspace keeps its identity.
+  const labels = {'123':'Numbers and punctuation',ABC:'Letters','#+=':'More symbols',More:'Numbers and punctuation',Enter:'Enter', ' ':'Space'};
+  const rows = [
+    [['0','qwertyuiop'], ['12','1234567890']],
+    [['0','asdfghjkl'], ['1','-/:;()$&@'], ['2','[]{}<>^*|']],
+    [['0',['Shift', ...'zxcvbnm']], ['1',['#+=', ...'!?"#%+=']], ['2',['More', ...('_~\\' + String.fromCharCode(96))]], ['012',['Backspace']]],
+    [['0',['123']], ['12',['ABC']], ['012',[',',' ','.',"'",'Enter']]]
+  ];
+  for (const row of rows) {
     const group = document.createElement('div');
     group.className = 'key-row';
-    for (const key of row) {
+    for (const [layers,characters] of row) for (const key of characters) {
       const node = document.createElement('button');
       node.type = 'button';
       node.tabIndex = -1;
       node.className = 'key';
-      if (",.'".includes(key)) node.classList.add('punctuation');
+      node.dataset.layers = layers;
       node.dataset.key = key;
-      node.setAttribute('aria-label', key === ' ' ? 'Space' : key.toUpperCase());
+      node.setAttribute('aria-label', labels[key] || key.toUpperCase());
       if (key === 'Backspace') {
         node.innerHTML = '<svg viewBox="0 0 21 18" aria-hidden="true"><path d="M7 3h12v12H7L1 9zM7 3l12 12M19 3 7 15"/></svg>';
-      } else node.textContent = key.toUpperCase();
+      } else node.textContent = key === 'Enter' ? '↵' : key === 'More' ? '123' : key.toUpperCase();
       group.append(node);
       keys.set(key, node);
       activeKeys.set(key, new Set());
@@ -65,7 +85,7 @@ function initKeyboard() {
         virtualInput(key);
         if (key === 'Backspace') {
           item.timer = setTimeout(function rewind() {
-            if (!pointers.has(e.pointerId)) return;
+            if (pointers.get(e.pointerId) !== item) return;
             type(key);
             item.timer = setTimeout(rewind, 56);
           }, 395);
@@ -79,10 +99,11 @@ function initKeyboard() {
         pointers.delete(e.pointerId);
       };
       for (const event of ['lostpointercapture','pointercancel','pointerup']) node.addEventListener(event, release);
-      node.addEventListener('click', e => { if (!e.detail) { tapKey(key); virtualInput(key); } });
+      node.addEventListener('click', e => { if (!e.detail) { if (key !== 'Shift') tapKey(key); virtualInput(key); } });
     }
     $('keyboard').append(group);
   }
+  setKeyboardLayer(0);
 }
 function physicalKey(e) {
   if (e.key === 'Shift' || e.key === 'Backspace' || e.key === ' ') return e.key;
@@ -170,10 +191,11 @@ capture.addEventListener('compositionupdate', e => {
   feedback(e.data ? 'composing “' + e.data + '”' : '');
 });
 capture.addEventListener('compositionend', e => {
+  if (!composing || !state) return;
   const range = compositionStart || state.selection;
   composing = false;
   nativeEdit = compositionStart = null;
-  if (state.phase === 'finished') return;
+  if (state.phase === 'finished' || settings.open || practice.open || account.open) return syncCapture();
   const data = e.data ?? '';
   if (!data) { syncCapture(); feedback(''); return; }
   closeCounts();

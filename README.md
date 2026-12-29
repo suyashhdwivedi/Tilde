@@ -10,7 +10,7 @@ This repository contains the Windows app and its shared typing interface. The [h
 
 Guest practice starts in memory. Choose **Privacy & data** to remember practice or clear this profile. Google sign-in alone leaves sync off. Adults can enable sync separately on each device. This downloads cloud history and uploads new completed lessons. Pausing cancels queued uploads. Lessons completed while paused stay local.
 
-Update every device to 2.0.2 before enabling sync. Older versions cannot upload. Local records from older versions remain available when you enable storage. Export before clearing data. See [account setup](ACCOUNTS.md), [privacy](https://typetilde.pages.dev/privacy) and [terms](https://typetilde.pages.dev/terms).
+Use v2.0.2 or newer on every device before enabling sync. Older versions cannot upload. Local records from older versions remain available when you enable storage. Export before clearing data. See [account setup](ACCOUNTS.md), [privacy](https://typetilde.pages.dev/privacy) and [terms](https://typetilde.pages.dev/terms).
 
 ## Typing coach
 
@@ -35,6 +35,8 @@ Choose **Start practicing** or press **Enter** on the welcome screen. The timer 
 | Words | Complete 10, 25, 50 or 100 words in connected sentences. |
 | Quote | Practice capitalization and punctuation. |
 | Zen | Type without a countdown. Press Enter to finish. |
+
+Select **123** on the on-screen keyboard for numbers and punctuation, **#+=** for more symbols and **ABC** for letters. Tap Shift to capitalize the next letter.
 
 Use **Shift + Enter** for a fresh test. **Retry text** repeats the same passage. Open **History** to compare scores, replay a lesson or export your results as CSV.
 
@@ -90,6 +92,7 @@ Install Chrome and run the following after building on Windows. These tests use 
 ```powershell
 npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.66.0 @electric-sql/pglite@0.6.4
 node auth-test.cjs
+node typing-test.cjs
 node practice-test.cjs
 node database-test.cjs
 ```

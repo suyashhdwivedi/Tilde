@@ -203,6 +203,13 @@ function showPage() {
   $('next-page').disabled=log.page + 1 >= pages;
   text('page-count',(log.page + 1)+' / '+pages);
 }
+let insightsPending = false;
+function showInsights() {
+  if (insightsPending && $('insights').open && practice.open && log.visible.length) {
+    insightsPending = false;
+    renderProgress(log.visible);
+  }
+}
 function filterLessons() {
   const days = Number($('date-filter').value);
   const since = new Date();
@@ -226,7 +233,8 @@ function filterLessons() {
   text('mean-speed',Math.round(sum('wpm')/n));
   text('mean-accuracy',(Math.round(sum('accuracy')*10/n)/10)+'%');
   text('total-time',logTime(sum('ms')));
-  renderProgress(log.visible);
+  insightsPending = true;
+  showInsights();
   showPage();
   drawTrend();
 }
@@ -314,6 +322,7 @@ function exportLessons() {
   setTimeout(()=>URL.revokeObjectURL(link.href),10000);
 }
 function initHistory() {
+  $('insights').addEventListener('toggle',showInsights);
   $('history-open').onclick=async event=>{
     log.pointer=!!event.detail;
     closeCounts();
@@ -342,6 +351,7 @@ function initHistory() {
   practice.addEventListener('close',()=>{
     log.request++;
     log.info=log.active=log.row=null;
+    insightsPending=false;
     log.all=log.visible=[];
     $('lesson-items').replaceChildren();
     if (log.pointer) returnToTest();

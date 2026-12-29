@@ -20,7 +20,7 @@ function reset({ repeat = false, opening = false, source = null, books = [] } = 
   const passages = source ? source.slice() : repeat ? state.passages.slice() : [];
   const credits = repeat ? state.books.slice() : Array.isArray(books) ? books.slice() : [];
   while (credits.length<passages.length) credits.push('');
-  cancelAnimationFrame(frame);
+  stopClock();
   cancelAnimationFrame(resultFrame);
   clearTimeout(idleTimer);
   closeCounts();
@@ -31,7 +31,7 @@ function reset({ repeat = false, opening = false, source = null, books = [] } = 
     books: credits, reserved: new Set(passages.map(fingerprint)), nextPart: repeat ? state.nextPart : null, through: -1,
     phase: 'ready', words: [], index: 0, passages, groups: [], letters: {}, hits: 0, misses: 0, skipped: 0,
     elapsed: 0, started: 0, samples: [[0, 0]], sampleStep: 1000, nextSample: 1000,
-    correct: 0, top: 0, cursorRow: 0, nodes: new Map(), rendered: new Map(), selection: [0, 0]
+    dirtyWords: new Set(), correct: 0, top: 0, cursorRow: 0, nodes: new Map(), rendered: new Map(), selection: [0, 0]
   };
   appendPassage();
   $('focus-label').hidden = prefs.mode !== 'focus';
@@ -43,6 +43,7 @@ function reset({ repeat = false, opening = false, source = null, books = [] } = 
   $('lines').replaceChildren();
   text('announcement', '');
   feedback('');
+  surface.classList.remove('suspended');
   surface.classList.add('idle');
   track.hidden = prefs.mode === 'zen';
   $('finish').hidden = prefs.mode !== 'zen';
@@ -52,6 +53,7 @@ function reset({ repeat = false, opening = false, source = null, books = [] } = 
   track.setAttribute('aria-valuenow', '0');
   capture.value = '';
   capture.removeAttribute('aria-invalid');
+  setKeyboardLayer(0);
   syncControls();
   measure();
   promptText();
@@ -77,7 +79,10 @@ function measure() {
   const style = getComputedStyle(surface);
   const pitch = parseFloat(style.lineHeight);
   const rows = parseInt(style.getPropertyValue('--rows'), 10);
-  geometry = { cell, pitch, rows, columns: Math.max(12, Math.floor((surface.clientWidth - 2) / cell)) };
+  const columns = Math.max(12, Math.floor((surface.clientWidth - 2) / cell));
+  if (state.lines && !state.reflow && geometry.cell === cell && geometry.pitch === pitch &&
+      geometry.rows === rows && geometry.columns === columns) return;
+  geometry = { cell, pitch, rows, columns };
   surface.style.setProperty('--cell', cell + 'px');
   surface.classList.add('no-motion');
   layout();
@@ -174,8 +179,8 @@ function placeCaret(instant = false) {
     wrapAnimation?.cancel();
     caret.style.transition = 'none';
     caret.style.transform = target;
-    void caret.offsetWidth;
-    caret.style.transition = '';
+    // Avoid a forced layout on every wrap. Restore the transition on the next move.
+    if (instant) caret.style.transition = '';
     if (wrap && !instant) {
       const direction = Math.sign(word.row.start - state.cursorRow);
       const offset = scroll ? scroll * pitch : -direction * pitch * .32;
@@ -184,14 +189,17 @@ function placeCaret(instant = false) {
         { translate: '0 0', opacity: 1 }
       ], { duration: scroll ? 240 : 128, easing: 'cubic-bezier(.22,.7,.25,1)' });
     }
-  } else caret.style.transform = target;
+  } else {
+    if (caret.style.transition) caret.style.transition = '';
+    caret.style.transform = target;
+  }
   state.cursorRow = word.row.start;
   state.scroll = 0;
 }
 function paintWord(word, node = state.nodes.get(word.index)) {
   if (!node) return;
   const {typed, target, index} = word;
-  node.onclick = null;
+  if (node.onclick) node.onclick = null;
   if (index > state.index || (index < state.index && correctWord(word))) {
     node.className = index > state.index ? 'word' : 'word done';
     node.textContent = target;
@@ -213,22 +221,27 @@ function paintWord(word, node = state.nodes.get(word.index)) {
     };
     return;
   }
-  node.className = 'word active';
+  // Retain the active letter nodes across edits, including selection changes.
+  if (node.className !== 'word active') {
+    node.className = 'word active';
+    node.replaceChildren();
+  }
   const actual = lettersOf(typed);
-  const frag = document.createDocumentFragment();
+  const width = size(word);
+  while (node.childElementCount > width) node.lastElementChild.remove();
   let offset = 0;
-  for (let i = 0; i < size(word); i++) {
-    const c = document.createElement('span');
-    c.textContent = target[i] ?? actual[i];
-    if (offset === state.selection[1] && i <= actual.length) c.className = 'next';
+  for (let i = 0; i < width; i++) {
+    const c = node.children[i] || node.appendChild(document.createElement('span'));
+    const glyph = target[i] ?? actual[i];
+    if (c.textContent !== glyph) c.textContent = glyph;
+    let style = offset === state.selection[1] && i <= actual.length ? 'next' : '';
     if (i < actual.length) {
-      c.className = i >= target.length ? 'extra' : actual[i] === target[i] ? 'right' : 'wrong';
-      if (offset >= state.selection[0] && offset < state.selection[1]) c.classList.add('selected');
+      style = i >= target.length ? 'extra' : actual[i] === target[i] ? 'right' : 'wrong';
+      if (offset >= state.selection[0] && offset < state.selection[1]) style += ' selected';
       offset += actual[i].length;
     }
-    frag.append(c);
+    if (c.className !== style) c.className = style;
   }
-  node.replaceChildren(frag);
 }
 function comparison(word) {
   const missing = word.target.length - word.length;

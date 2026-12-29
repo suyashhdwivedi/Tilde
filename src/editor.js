@@ -17,27 +17,28 @@ function syncCapture() {
   if (capture.value !== word.typed) capture.value = word.typed;
   const [a, b] = state.selection;
   if (a !== capture.selectionStart || b !== capture.selectionEnd) capture.setSelectionRange(a, b);
-  capture.setAttribute('aria-invalid', String(!word.target.startsWith(word.typed)));
+  const invalid = String(!word.target.startsWith(word.typed));
+  if (capture.getAttribute('aria-invalid') !== invalid) capture.setAttribute('aria-invalid', invalid);
 }
 function moveSelection() {
   if (composing || !state || state.phase === 'finished' || capture.value !== current().typed) return;
   const [a, b] = selection();
   if (a === state.selection[0] && b === state.selection[1]) return;
   state.selection = [a, b];
-  paintWord(current());
-  placeCaret();
+  queuePaint();
 }
 function startEdit() {
   const now = performance.now();
   if (state.phase !== 'running') {
     state.phase = 'running';
+    surface.classList.remove('suspended');
     state.started = now;
     $('paused').hidden = true;
-    frame = requestAnimationFrame(tick);
+    scheduleClock();
   }
   if (expired(elapsed(now))) { finish(); return false; }
   takeSamples(elapsed(now));
-  surface.classList.remove('idle');
+  if (surface.classList.contains('idle')) surface.classList.remove('idle');
   clearTimeout(idleTimer);
   idleTimer = setTimeout(() => surface.classList.add('idle'), 750);
   return true;
@@ -57,28 +58,47 @@ function replaceRange(from, to, insert) {
     state.reflow = true;
   }
 }
+// Capture, scoring and editing stay synchronous even for many input events in a frame.
+function queuePaint() {
+  if (state.pendingPaint) return;
+  // Coalesce synchronous edits without waiting an extra refresh for the first key.
+  const run = state;
+  run.pendingPaint = true;
+  queueMicrotask(() => {
+    if (run === state && run.pendingPaint) flushPaint();
+  });
+}
 function revealEdit(message = '') {
-  const w = current();
-  const submit = isLast() && w.length > 0 && !correctWord(w);
-  $('finish').hidden = prefs.mode !== 'zen' && !submit;
-  $('finish').disabled = !state.hits;
-  $('finish').title = submit ? 'Submit this attempt with Space or Enter' : 'Press Enter to finish';
-  if (state.reflow || state.group !== w.group) {
-    layout();
-    state.reflow = false;
-    state.changedRow = true;
-  }
-  if (state.changedRow) {
-    renderRows();
-    state.changedRow = false;
-  }
   syncCapture();
+  state.message = message;
+  queuePaint();
+}
+function flushPaint() {
+  state.pendingPaint = false;
+  if (state.phase === 'finished') return;
+  const w = current();
+  let message = state.message || '';
+  const moved = state.changedRow;
+  for (const word of state.dirtyWords) paintWord(word);
+  state.dirtyWords.clear();
+  const submit = isLast() && w.length > 0 && !correctWord(w);
+  const finishButton = $('finish');
+  const hideFinish = prefs.mode !== 'zen' && !submit;
+  if (finishButton.hidden !== hideFinish) finishButton.hidden = hideFinish;
+  if (finishButton.disabled !== !state.hits) finishButton.disabled = !state.hits;
+  const title = submit ? 'Submit this attempt with Space or Enter' : 'Press Enter to finish';
+  if (finishButton.title !== title) finishButton.title = title;
+  const reflow = state.reflow || state.group !== w.group;
+  if (reflow) layout();
+  if (reflow || w.row.start !== state.cursorRow) renderRows();
+  state.reflow = state.changedRow = false;
   paintWord(w);
   placeCaret();
   stats(elapsed());
   if (submit && !w.target.startsWith(w.typed) && w.length <= size(w)) message = 'expected “' + w.target + '” · edit or press Enter';
   else if (w.length > size(w)) message = (w.length - w.target.length) + ' extra characters · all counted';
   feedback(message);
+  if (moved) promptText();
 }
 function submitLast() {
   const word = current();
@@ -95,7 +115,7 @@ function commitWord() {
   if (endless() && state.index === state.words.length) appendPassage();
   state.selection = [0, 0];
   state.changedRow = true;
-  paintWord(w);
+  state.dirtyWords.add(w);
   const node = state.nodes.get(w.index);
   if (ok && node) animate(node, [{transform: 'scale(1)'}, {transform: 'scale(1.035)', offset: .32}, {transform: 'scale(1)'}], {duration: 190});
   return ok ? '' : comparison(w);
@@ -118,12 +138,11 @@ function erase(action, range = selection()) {
       state.index--;
       state.correct--;
       state.changedRow = true;
-      paintWord(word);
+      state.dirtyWords.add(word);
       const end = current().typed.length;
       state.selection = [end, end];
       if (entire) replaceRange(0, end, '');
       revealEdit('Editing “' + current().target + '”');
-      promptText();
       playSound('key', 'Backspace');
       return;
     } else return syncCapture();
@@ -176,13 +195,11 @@ function insertText(data, range = selection()) {
     }
   }
   if (!started) return syncCapture();
-  const moved = state.changedRow;
   revealEdit(message);
-  if (moved) promptText();
   playSound(wrong ? 'error' : 'key', lastKey);
 }
 function type(key, byWord = false) {
-  if (state.phase === 'finished' || settings.open || composing) return;
+  if (!state || state.phase === 'finished' || settings.open || practice.open || account.open || composing) return;
   closeCounts();
   if (key === 'Backspace' || key === 'Delete') {
     erase('delete' + (byWord ? 'Word' : 'Content') + (key === 'Backspace' ? 'Backward' : 'Forward'));

@@ -68,6 +68,15 @@ function takeSamples(ms) {
     state.nextSample += state.sampleStep;
   }
 }
+let clockTimer;
+function stopClock() {
+  cancelAnimationFrame(frame);
+  clearTimeout(clockTimer);
+}
+function scheduleClock() {
+  if (prefs.mode === 'time') frame = requestAnimationFrame(tick);
+  else clockTimer = setTimeout(() => tick(performance.now()), 100);
+}
 function tick(now) {
   if (state.phase !== 'running') return;
   const ms = elapsed(now);
@@ -78,7 +87,7 @@ function tick(now) {
     state.lastDecisecond = Math.floor(ms / 100);
     stats(ms);
   }
-  frame = requestAnimationFrame(tick);
+  scheduleClock();
 }
 function pause() {
   releaseAll();
@@ -87,9 +96,11 @@ function pause() {
   if (expired(ms)) { finish(); return; }
   state.elapsed = ms;
   state.phase = 'paused';
-  cancelAnimationFrame(frame);
+  stopClock();
+  clearTimeout(idleTimer);
+  if (state.pendingPaint) flushPaint();
   $('paused').hidden = false;
-  surface.classList.add('idle');
+  surface.classList.add('idle','suspended');
 }
 function durationLabel(ms) {
   if (ms === 0) return '0s';
@@ -134,7 +145,7 @@ function finish() {
     text('counter', prefs.mode === 'time' ? '00:00' : state.words.length + '/' + state.words.length);
     $('progress').style.transform = 'translateX(0%)';
   }
-  cancelAnimationFrame(frame);
+  stopClock();
   clearTimeout(idleTimer);
   releaseAll();
   closeCounts();

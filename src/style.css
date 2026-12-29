@@ -130,6 +130,7 @@ header, .sheet-head, .section-title, .score-info { justify-content: space-betwee
 .viewport {
   height: calc(var(--pitch) * var(--rows)); overflow: hidden;
   margin-inline: -.28em; padding-inline: .28em; position: relative;
+  contain: layout paint;
   mask-image: linear-gradient(to bottom, transparent, black 7%, black 93%, transparent);
 }
 .lines { position: relative; width: 100%; will-change: transform; }
@@ -159,9 +160,9 @@ header, .sheet-head, .section-title, .score-info { justify-content: space-betwee
   position: absolute; left: calc(.28em - 1.5px); top: calc((var(--pitch) - 1.08em) / 2);
   width: 3px; height: 1.08em; border-radius: 1em; background: var(--accent);
   will-change: transform; pointer-events: none;
-  transition: transform 88ms cubic-bezier(.16,.76,.25,1);
+  transition: transform 64ms cubic-bezier(.16,.76,.25,1);
 }
-.idle .caret { animation: breathe 1.32s ease-in-out infinite; }
+.idle:not(.suspended) .caret { animation: breathe 1.32s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { opacity: 1; } 55% { opacity: .32; } }
 .progress-area {
   position: relative; height: 4px; margin: clamp(18px, 2.95svh, 27px) auto 0;
@@ -204,7 +205,7 @@ header, .sheet-head, .section-title, .score-info { justify-content: space-betwee
 @keyframes picker-in { from { opacity: 0; translate: 0 5px; } }
 #counts button { padding: 5px 10px; }
 .keyboard {
-  width: min(100%, 514px); container-type: inline-size;
+  width: min(100%, 514px); container-type: inline-size; contain: layout;
   margin-top: 16px; display: grid; gap: 6px;
   touch-action: manipulation; -webkit-touch-callout: none;
 }
@@ -218,17 +219,20 @@ header, .sheet-head, .section-title, .score-info { justify-content: space-betwee
   background: linear-gradient(180deg, var(--cap), var(--rim));
   box-shadow: 0 2px 0 var(--base), 0 4px 5px color-mix(in srgb, var(--shade) 9%, transparent),
     inset 0 1px 0 #ffffff25;
-  transition: transform 110ms var(--ease), box-shadow 115ms var(--ease), border-color .22s, color .22s;
+  transition: transform 95ms var(--ease);
   isolation: isolate; touch-action: none;
 }
 .key::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1;
   background: linear-gradient(color-mix(in srgb, var(--pressed) 76%, var(--cap)), var(--pressed));
-  opacity: 0; transition: opacity 320ms ease-out;
+  opacity: 0; transition: opacity 155ms ease-out;
 }
 .key::after { content: ""; position: absolute; inset: -3px; }
 .key[data-key=Shift], .key[data-key=Backspace] { flex-basis: 13.62cqw; }
-.key[data-key=" "] { flex-basis: 58.37cqw; }
+.key[data-key=" "] { flex-basis: 42cqw; }
+.key[data-key="123"], .key[data-key=ABC], .key[data-key=Enter], .key[data-key="#+="], .key[data-key=More] { flex-basis: 12.5cqw; font-weight: bold; }
+.key[data-key=Enter] { font-size: min(4cqw, 20px); }
+.keyboard[data-layer="2"] .key-row:nth-child(3) .key[data-layers="2"]:not([data-key=More]) { flex-basis: 16cqw; }
 .key svg { width: 2.85cqw; height: 2.85cqw; stroke-width: 1.4; stroke-linejoin: miter; }
 .key.pressed {
   transform: translateY(2px); color: var(--chosen); border-color: var(--accent);
