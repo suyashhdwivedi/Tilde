@@ -46,6 +46,7 @@
           <div id="quick-other"></div>
         </div>
       </div>
+      <button id="studio-open" aria-haspopup="dialog" aria-controls="studio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8m5 0h3M4 12h2m5 0h9M4 18h6m5 0h5"/><circle cx="14.5" cy="6" r="2.4"/><circle cx="8.5" cy="12" r="2.4"/><circle cx="12.5" cy="18" r="2.4"/></svg>Practice studio</button>
       <button id="recent-result" hidden aria-haspopup="dialog"></button>
     </div>
     <footer class="home-foot">
@@ -69,6 +70,11 @@
     </header>
     <main id="test" aria-label="Typing test">
       <section class="workspace" id="workspace">
+        <div id="run-info" hidden></div>
+        <div id="goals" hidden>
+          <span id="pace-meter" hidden><span id="pace-track" aria-hidden="true"><span id="pace-dot"></span></span><span id="pace-label"></span></span>
+          <span id="accuracy-goal" hidden></span>
+        </div>
         <div id="focus-label" hidden>focus practice</div>
         <div class="metrics" role="group" aria-label="Live statistics">
           <span id="counter" title="Submitted words plus a fully matched current word in untimed modes"></span>
@@ -94,6 +100,7 @@
     </main>
     <footer id="dock">
       <nav id="modes" aria-label="Test mode">
+        <button id="run-exit" hidden>End practice</button>
         <span class="timer-mark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6.5v6l4 2"/></svg></span>
         <button class="pill" data-time="15" aria-label="15 seconds">15</button>
         <button class="pill" data-time="30" aria-label="30 seconds">30</button>
@@ -238,11 +245,12 @@
     </div>
   </dialog>
 
+  <!-- STUDIO -->
   <!-- ACCOUNT -->
   <dialog id="settings" aria-labelledby="settings-title">
     <div class="sheet">
       <div class="sheet-head">
-        <h1 id="settings-title">Settings <small class="version">v2.2</small></h1>
+        <h1 id="settings-title">Settings <small class="version">v2.3</small></h1>
         <button class="icon" id="settings-close" aria-label="Close settings" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
       <button id="settings-account" class="profile-link" aria-haspopup="dialog">Account &amp; data</button>

@@ -76,7 +76,7 @@ function initKeyboard() {
       activeKeys.set(key, new Set());
       node.addEventListener('contextmenu', e => e.preventDefault());
       node.addEventListener('pointerdown', e => {
-        if (e.button !== 0 || (settings.open || practice.open || account.open)) return;
+        if (e.button !== 0 || (settings.open || practice.open || account.open || studio.open)) return;
         e.preventDefault();
         node.setPointerCapture(e.pointerId);
         const item = {key};
@@ -116,7 +116,7 @@ function clearComposition() {
   clearTimeout(commitTimer);
 }
 document.addEventListener('keydown', e => {
-  if ((settings.open || practice.open || account.open) || composing || e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
+  if ((settings.open || practice.open || account.open || studio.open) || composing || e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
   const key = e.key;
   const target = document.activeElement;
   const onControl = target?.matches('button,summary,a[href]');
@@ -195,7 +195,7 @@ capture.addEventListener('compositionend', e => {
   const range = compositionStart || state.selection;
   composing = false;
   nativeEdit = compositionStart = null;
-  if (state.phase === 'finished' || settings.open || practice.open || account.open) return syncCapture();
+  if (state.phase === 'finished' || settings.open || practice.open || account.open || studio.open) return syncCapture();
   const data = e.data ?? '';
   if (!data) { syncCapture(); feedback(''); return; }
   closeCounts();
@@ -205,7 +205,7 @@ capture.addEventListener('compositionend', e => {
   commitTimer = setTimeout(() => { committed = null; }, 0);
 });
 function nativeInput(kind, data, range) {
-  if ((settings.open || practice.open || account.open) || state.phase === 'finished') return;
+  if ((settings.open || practice.open || account.open || studio.open) || state.phase === 'finished') return;
   if (/Paste|Drop|Yank/.test(kind)) {
     syncCapture();
     feedback('Paste and drop are off for typing tests.');
@@ -226,7 +226,7 @@ function nativeInput(kind, data, range) {
   syncCapture();
 }
 capture.addEventListener('beforeinput', e => {
-  if (composing || e.isComposing || (settings.open || practice.open || account.open) || state.phase === 'finished') return;
+  if (composing || e.isComposing || (settings.open || practice.open || account.open || studio.open) || state.phase === 'finished') return;
   const range = selection();
   if (!e.cancelable) { nativeEdit = { range }; return; }
   e.preventDefault();
@@ -234,7 +234,7 @@ capture.addEventListener('beforeinput', e => {
   nativeInput(e.inputType, e.data, range);
 });
 capture.addEventListener('input', e => {
-  if (composing || e.isComposing || (settings.open || practice.open || account.open) || state.phase === 'finished') return;
+  if (composing || e.isComposing || (settings.open || practice.open || account.open || studio.open) || state.phase === 'finished') return;
   let range = nativeEdit?.range || state.selection;
   nativeEdit = null;
   const kind = e.inputType || 'insertText';
@@ -258,4 +258,5 @@ initHistory();
 initReading();
 initAccount();
 initDisplay();
+initStudio();
 })();

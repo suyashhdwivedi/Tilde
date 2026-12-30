@@ -1,6 +1,6 @@
 # ~tilde for Windows
 
-Practice typing with short stories and book excerpts. Pick a target, type at your own pace, and revisit any lesson to see where your speed or accuracy changed. No account is required.
+Practice typing with short stories and book excerpts. Pick a target, type at your own pace, and revisit a recorded lesson to see where your speed or accuracy changed. No account is required.
 
 ![A timed practice session in the Midnight theme with live speed, accuracy and a virtual keyboard](images/practice.png)
 
@@ -8,9 +8,23 @@ This repository contains the Windows app and its shared typing interface. The [h
 
 ## Accounts and privacy
 
-Guest practice starts in memory. Choose **Privacy & data** to remember practice or clear this profile. Google sign-in alone leaves sync off. Adults can enable sync separately on each device. This downloads cloud history and uploads new completed lessons. Pausing cancels queued uploads. Lessons completed while paused stay local.
+Guest practice starts in memory. Choose **Privacy & data** to remember practice or clear this profile. Google sign-in alone leaves sync off. Adults can enable sync separately on each device. This downloads cloud history and uploads new recorded lessons. Pausing cancels queued uploads. Lessons completed while paused stay local.
 
 Use v2.0.2 or newer on every device before enabling sync. Older versions cannot upload. Local records from older versions remain available when you enable storage. Export before clearing data. See [account setup](ACCOUNTS.md), [privacy](https://typetilde.pages.dev/privacy) and [terms](https://typetilde.pages.dev/terms).
+
+## Practice studio
+
+Open **Practice studio** below the main button. Choose a source, review the passage and press **Ctrl + Enter** to start. Use the tilde logo or **End practice** to leave. Starting a studio exercise replaces a paused test.
+
+- **Drills** combines numbers, punctuation, capitals, letter pairs and code symbols. Use Shuffle for another example. **Save as** stores up to 12 named combinations for this session, or on this device if Remember practice is enabled. Only the preset name and drill options are saved. A local profile export includes those settings.
+- **Weak pairs** offers 14 common pairs. Automatic selection uses the second letter of expected pairs in standard practice from the current session, with at least 12 opportunities and three misses. Without enough evidence, shuffle among common pairs or choose one directly.
+- **Your text** accepts pasted passages and plain UTF-8 .txt files up to 100 KiB. The preview shows the printable English keyboard characters you will type. Curly quotes, long dashes, ellipses and whitespace are simplified. Tokens longer than 12 characters are split for narrow screens. Other unsupported characters and binary files are rejected. Finishing or leaving clears the passage from Tilde. Your original file and clipboard stay under your control.
+- **Paced test** uses a regular mode with a WPM or accuracy goal. Set a speed or select an existing best for that mode and length. The centre mark represents your target. The dot moves right when you are ahead. Five matching characters count as a word.
+
+Studio runs, retries and history replays show results without creating a new history entry, exportable lesson, cloud upload or personal best. Custom results exclude text, mistake excerpts and retry.
+
+
+![Practice studio with the Exam answers preset](images/studio.png)
 
 ## Typing coach
 

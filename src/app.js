@@ -59,7 +59,7 @@ const prefs = {
 };
 let normalMode = prefs.mode;
 function save() {
-  if (prefs.mode !== 'focus') normalMode = prefs.mode;
+  if (modes.includes(prefs.mode)) normalMode = prefs.mode;
   return storage.save('preferences', {...prefs,fetchApproved:'2.0.2',mode:normalMode});
 }
 const modeKey = () => prefs.mode === 'time' ? 'time-' + prefs.time :

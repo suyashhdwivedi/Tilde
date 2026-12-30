@@ -83,7 +83,7 @@ function fallbackLessonId(){
   return Array.from(b,(n,i)=>([4,6,8,10].includes(i)?'-':'')+n.toString(16).padStart(2,'0')).join('');
 }
 function saveLesson(ms, score, samples) {
-  if (state.lessonId) return;
+  if (state.run || state.lessonId) return;
   const id = state.lessonId = crypto.randomUUID?.() || fallbackLessonId();
   const summary = {
     id, date:Date.now(), mode:prefs.mode,
@@ -337,7 +337,7 @@ function replay() {
   log.pointer=true;
   practice.close();
   $('welcome').hidden=true; $('page').hidden=false; $('settings-start').hidden=true;
-  reset({source,books});
+  reset({source,books,run:{kind:'retry',label:'Replay'}});
 }
 function exportLessons() {
   const fields=['Completed (UTC)','Mode','Test','Active seconds','WPM','Accuracy (%)','Raw WPM','Errors','Words','Matched characters','Attempts','Skipped letters'];

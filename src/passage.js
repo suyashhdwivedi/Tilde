@@ -15,8 +15,12 @@ function appendPassage() {
   group.end = state.words.length;
   state.groups.push(group);
 }
-function reset({ repeat = false, opening = false, source = null, books = [] } = {}) {
-  if (prefs.mode === 'focus' && !source && !repeat) prefs.mode = normalMode;
+function reset({ repeat = false, opening = false, source = null, books = [], run = null } = {}) {
+  if (repeat && state?.run?.kind === 'custom') return;
+  if (repeat) run = {...state.run,kind:'retry',label:'Retry'};
+  if (!source && !repeat && !modes.includes(prefs.mode)) prefs.mode = normalMode;
+  const previousRun = state?.run;
+  if (previousRun?.kind === 'custom') clearPassageContent();
   const passages = source ? source.slice() : repeat ? state.passages.slice() : [];
   const credits = repeat ? state.books.slice() : Array.isArray(books) ? books.slice() : [];
   while (credits.length<passages.length) credits.push('');
@@ -28,12 +32,16 @@ function reset({ repeat = false, opening = false, source = null, books = [] } = 
   clearComposition();
   chartData = null;
   state = {
-    books: credits, reserved: new Set(passages.map(fingerprint)), nextPart: repeat ? state.nextPart : null, through: -1,
+    run, books: credits, reserved: new Set(run ? [] : passages.map(fingerprint)), nextPart: repeat ? state.nextPart : null, through: -1,
     phase: 'ready', words: [], index: 0, passages, groups: [], letters: {}, hits: 0, misses: 0, skipped: 0,
     elapsed: 0, started: 0, samples: [[0, 0]], sampleStep: 1000, nextSample: 1000,
     dirtyWords: new Set(), correct: 0, top: 0, cursorRow: 0, nodes: new Map(), rendered: new Map(), selection: [0, 0]
   };
+  if (previousRun && !run) scheduleChapter(500);
+  if (run) stopDownloads();
+  runDisplay(run);
   appendPassage();
+  if (prefs.mode === 'exercise') while (state.groups.length < passages.length) appendPassage();
   $('focus-label').hidden = prefs.mode !== 'focus';
   $('results').hidden = true;
   $('focus-view').hidden = false;
@@ -102,7 +110,7 @@ function layout() {
   const g = current().group;
   if (g>state.through) {
     state.through = g;
-    remember(state.passages[g],state.books[g]);
+    if (!state.run) remember(state.passages[g],state.books[g]);
   }
   if (endless()) while (state.groups.length < g + 4) appendPassage();
   state.group = g;

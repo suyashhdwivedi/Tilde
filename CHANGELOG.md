@@ -1,3 +1,10 @@
+# 2.3.0
+
+- Open **Practice studio** from home. Choose Exam answers, Work email, Code symbols or Weak pairs. Mix five drill options and save up to 12 named presets.
+- Practice a passage by pasting text or opening a plain UTF-8 .txt file up to 100 KiB. Review the exact typing text before you start. Unsupported characters are flagged.
+- Pick a WPM target, use a personal best from the same standard mode, or add an accuracy goal. The marker shows how many matching characters you are ahead or behind.
+- Studio runs, retries and replays stay separate from regular records. Custom text clears on finish or exit and stays out of Tilde history, exports and sync.
+
 # 2.2.0
 
 - Choose a duration, word count, Quote or Zen from the home screen. Return home with the tilde logo and resume a paused session.

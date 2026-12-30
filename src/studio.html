@@ -1,0 +1,85 @@
+  <dialog id="studio" aria-labelledby="studio-title">
+    <div class="studio-top">
+      <div class="sheet-head">
+        <h1 id="studio-title">Practice studio</h1>
+        <button class="icon" aria-label="Close studio" id="studio-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      </div>
+      <div class="studio-nav" role="group" aria-label="Practice source">
+        <button data-pane="mix" aria-pressed="true">Drills</button>
+        <button data-pane="custom" aria-pressed="false">Your text</button>
+        <button data-pane="paced" aria-pressed="false">Paced test</button>
+      </div>
+    </div>
+    <div class="studio-body">
+      <div id="mix-pane">
+        <div class="studio-row">
+          <label for="recipes">Preset</label>
+          <select id="recipes"></select>
+          <button id="remove-recipe" hidden>Remove</button>
+          <button id="save-recipe">Save as…</button>
+        </div>
+        <div id="naming" hidden>
+          <div class="studio-row">
+            <input type="text" id="recipe-name" autocomplete="off" maxlength="32" aria-label="Preset name" placeholder="Preset name">
+            <button id="confirm-recipe">Save</button>
+            <button id="cancel-recipe">Cancel</button>
+          </div>
+          <small id="recipe-help" role="status"></small>
+        </div>
+        <div id="ingredients" role="group" aria-label="Include in this drill">
+          <button data-part="digits"><b>123</b>Numbers</button>
+          <button data-part="marks"><b>?!</b>Punctuation</button>
+          <button data-part="caps"><b>Aa</b>Capitals</button>
+          <button data-part="pairs"><b>th</b>Weak pairs</button>
+          <button data-part="symbols"><b>{ }</b>Code symbols</button>
+        </div>
+        <div id="pair-box" hidden>
+          <label for="pair-select">Letter pair</label> <select id="pair-select"></select>
+          <small id="pair-note"></small>
+        </div>
+      </div>
+      <div id="custom-pane" hidden>
+        <div class="studio-row">
+          <label for="custom-text">Paste or type</label>
+          <input id="custom-file" type="file" accept=".txt,text/plain" hidden>
+          <button id="pick-file">Open .txt</button>
+          <button id="clear-text">Clear</button>
+        </div>
+        <textarea rows="4" id="custom-text" translate="no" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="Paste the passage you want to practice…"></textarea>
+        <small>UTF-8 · 100 KiB max · English letters, digits and keyboard symbols. Tilde clears this text when you finish or leave. Avoid private information.</small>
+      </div>
+      <div id="paced-pane" hidden>
+        <div class="studio-row"><label for="paced-mode">Practice mode</label><select id="paced-mode"></select></div>
+        <small>Use a regular passage with a speed or accuracy goal. Only a standard best in this mode can set your pace.</small>
+      </div>
+      <div id="sample-area">
+        <div class="studio-row">
+          <span>Preview</span><span id="sample-count"></span>
+          <button id="shuffle-drill">Shuffle ↻</button>
+        </div>
+        <div id="sample-text" translate="no" tabindex="0"></div>
+        <small id="sample-note" role="status"></small>
+      </div>
+      <div class="goal-grid">
+        <div>
+          <label for="pace-source">Pace marker</label>
+          <select id="pace-source">
+            <option value="off">Off</option>
+            <option value="manual">Set WPM</option>
+            <option value="best">Personal best</option>
+          </select>
+          <label id="pace-manual" hidden><input type="number" min="1" max="500" value="50" id="pace-value"> wpm</label>
+        </div>
+        <div>
+          <label for="goal-value">Accuracy target</label>
+          <select id="goal-value"><option value="">Off</option></select>
+        </div>
+      </div>
+      <small id="studio-error" role="alert"></small>
+      <small id="studio-warning" hidden>Starting a new exercise ends your paused test.</small>
+    </div>
+    <div class="studio-foot">
+      <small>Practice only · No history, sync or personal bests</small>
+      <button class="launch start" id="studio-start" title="Start · Ctrl + Enter" aria-keyshortcuts="Control+Enter Meta+Enter">Start drill ↵</button>
+    </div>
+  </dialog>

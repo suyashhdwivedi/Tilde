@@ -125,7 +125,13 @@ function initDisplay() {
     $('page').hidden=true;
     $('welcome').hidden=false;
     $('settings-start').hidden=false;
-    if (state.phase==='finished') { state=null; if(prefs.mode==='focus')prefs.mode=normalMode; }
+    if (state.run || state.phase==='finished') {
+      if(state.run?.kind==='custom')clearPassageContent();
+      const wasRun=state.run;
+      state=null;
+      if(!modes.includes(prefs.mode))prefs.mode=normalMode;
+      if(wasRun)scheduleChapter(500);
+    }
     updatePreset();recentLesson();
     $('start-practice').focus({preventScroll:true});
   };
@@ -166,7 +172,7 @@ function selectMode(mode, length, event) {
   prefs.mode = mode;
   if (mode === 'time' && length) prefs.time = length;
   if (mode === 'words' && length) prefs.count = length;
-  if (old !== modeKey()) {
+  if (old !== modeKey() || state?.run) {
     save();
     if (onHome()) { state=null; syncControls(); updatePreset(); }
     else reset();
@@ -306,7 +312,12 @@ function initControls() {
     };
   }
   for (const id of ['restart','new-test','retry']) {
-    $(id).onclick = () => { reset({repeat:id === 'retry'}); returnToTest(); };
+    $(id).onclick = () => {
+      if(id==='new-test' && state.run && state.run.kind!=='retry'){
+        $('logo').click();$('studio-open').click();return;
+      }
+      reset({repeat:id === 'retry'}); returnToTest();
+    };
   }
   $('finish').onclick = () => prefs.mode === 'zen' ? finish() : submitLast();
   surface.addEventListener('click', () => capture.focus({preventScroll:true}));

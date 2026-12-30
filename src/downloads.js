@@ -47,7 +47,7 @@ async function readChapter(response) {
 }
 function scheduleChapter(delay) {
   clearTimeout(refreshTimer);
-  if (prefs.online && !document.hidden && navigator.onLine && !download && !loadingCache) refreshTimer = setTimeout(fetchChapter,delay);
+  if (!studio.open && !state?.run && prefs.online && !document.hidden && navigator.onLine && !download && !loadingCache) refreshTimer = setTimeout(fetchChapter,delay);
   showShelf();
 }
 function stopDownloads() {
@@ -56,7 +56,7 @@ function stopDownloads() {
   showShelf();
 }
 async function fetchChapter() {
-  if (document.hidden || !prefs.online || !navigator.onLine || download) return;
+  if (studio.open || state?.run || document.hidden || !prefs.online || !navigator.onLine || download) return;
   const controller = download = new AbortController();
   const timeout = setTimeout(()=>controller.abort(),10000);
   showShelf();

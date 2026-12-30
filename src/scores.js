@@ -22,6 +22,7 @@ function text(id, value) {
 }
 function stats(ms) {
   const { wpm, accuracy, errors } = rates(ms);
+  if (state.run) updateGoals(accuracy,ms);
   text('wpm', wpm);
   text('acc', accuracy);
   text('err', errors);
@@ -154,24 +155,37 @@ function finish() {
   const records = storage.read('bests');
   const key = modeKey();
   const previous = records[key] || 0;
-  const qualifies = prefs.mode !== 'zen' || ms >= zenMinimum;
+  const run = state.run;
+  const qualifies = !run && (prefs.mode !== 'zen' || ms >= zenMinimum);
   const improved = qualifies && score.wpm > previous;
   if (improved) records[key] = score.wpm;
   const record = records[key] || 0;
-  const temporary = (improved || pending.has('bests')) && !storage.save('bests', records);
+  const temporary = !run && (improved || pending.has('bests')) && !storage.save('bests', records);
   const notes = [];
   if (ms < 1000) notes.push('WPM uses a 1s minimum.');
-  if (!qualifies) notes.push('Zen bests require 15s.');
+  if (!run && !qualifies) notes.push('Zen bests require 15s.');
+  if (run?.pace) notes.push((score.wpm>=run.pace?'Reached ':'Below ')+run.pace+' wpm pace.');
+  if (run?.accuracy) notes.push((score.accuracy>=run.accuracy?'Reached ':'Below ')+run.accuracy+'% accuracy goal.');
+  if (run?.kind==='custom') notes.push('Custom text cleared.');
   if (temporary) notes.push('Best scores are saved in this tab only.');
   if (score.errors) notes.push('Errors include corrected attempts.');
   text('score-note', notes.join(' '));
   $('score-note').hidden = !notes.length;
-  text('summary', modeLabel() + (prefs.mode === 'time' ? '' : ' · ' + durationLabel(ms || .01)));
+  text('summary', (run ? run.label : modeLabel()) + (prefs.mode === 'time' ? '' : ' · ' + durationLabel(ms || .01)));
   text('record', (previous && improved ? 'new best ' : 'best ') + (record ? record + ' wpm' : '—'));
   text('score-credit', readingCredit(state.books, current().group+1));
-  saveLesson(ms, score, samples);
-  renderCoach($('coach'), state.letters);
-  showReview();
+  if (run) text('record','practice only');
+  $('retry').hidden = $('coach').hidden = run?.kind === 'custom';
+  $('new-test').lastChild.nodeValue = run && run.kind!=='retry' ? 'Practice studio' : 'Next test';
+  if (!run) saveLesson(ms, score, samples);
+  if (run?.kind==='custom') {
+    $('review').hidden=true;
+    $('coach').replaceChildren();
+    clearPassageContent();
+  } else {
+    renderCoach($('coach'), state.letters);
+    showReview();
+  }
   $('test').hidden = $('dock').hidden = true;
   $('results').hidden = false;
   const values = [

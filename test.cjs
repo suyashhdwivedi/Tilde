@@ -61,3 +61,27 @@ assert.equal(coach.localDay(new Date(2026,2,9))-coach.localDay(new Date(2026,2,8
 console.log('Passed focus passages, priority ranking and calendar checks.');
 // The shared interface must build without a public website package.
 assert.doesNotMatch(html, /<link[^>]+rel="canonical"|google-site-verification|class="site-links"/);
+
+const lab=vm.runInNewContext(read('src/studio.js')+
+ '\n({composeDrill,prepareText,observePair,recommendedPair,parts})',
+ {TextEncoder,$:()=>null,prefs:{mode:'time'},saved:{},state:{}});
+for(let topic=0;topic<4;topic++)for(let seed=0;seed<6;seed++)for(let bits=0;bits<32;bits++){
+ const features=new Set(lab.parts.filter((_,i)=>bits&(1<<i)));
+ const line=lab.composeDrill(topic,features,'th',seed);
+ assert.match(line,/^[\x21-\x7e]+( [\x21-\x7e]+)*$/);
+ assert.equal(lab.prepareText(line).line,line);
+ assert.equal(/[0-9]/.test(line),features.has('digits'));
+ assert.equal(/[A-Z]/.test(line),features.has('caps'));
+ if(features.has('pairs'))assert.match(line,/th/);
+ if(features.has('marks'))assert.match(line,/[.?,]/);
+ if(features.has('symbols'))assert.match(line,/[{}|&=*]/);
+}
+for(let n=0;n<11;n++)lab.observePair({target:'the'},1,n<3);
+assert.equal(lab.recommendedPair(),undefined);
+lab.observePair({target:'the'},1,false);
+assert.equal(lab.recommendedPair(),'th');
+assert.equal(lab.prepareText(' \n“test”\t<a> ').line,'"test" <a>');
+assert.throws(()=>lab.prepareText('abc\0'));
+assert.throws(()=>lab.prepareText('é'));
+assert.throws(()=>lab.prepareText('a'.repeat(102401)));
+console.log('Passed all 768 drill variants, pair evidence threshold and text import checks.');
