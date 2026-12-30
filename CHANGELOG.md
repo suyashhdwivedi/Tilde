@@ -1,3 +1,11 @@
+# 2.2.0
+
+- Choose a duration, word count, Quote or Zen from the home screen. Return home with the tilde logo and resume a paused session.
+- Hide distractions with Focus mode, switch off live statistics, and adjust type size, line spacing and the caret.
+- Preview seven palettes including High contrast. Switch light and dark themes from home. Motion follows your device settings and can also be turned off in Tilde.
+- See speed, accuracy and a next step first. Expand the chart and mistakes for details, or search history by mode, date and speed.
+- Keep the existing scoring rules, guest privacy choices and optional sync. A recent result appears on home only when saving is enabled.
+
 # 2.1.0
 
 - Switch between letters, numbers and symbols on the on-screen keyboard. Use Enter to finish Zen or submit a final word.

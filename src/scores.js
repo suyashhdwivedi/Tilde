@@ -41,7 +41,6 @@ function stats(ms) {
   }
   if ($('counter').textContent !== counter) {
     text('counter', counter);
-    if (state.phase === 'running') animate($('counter'), [{transform:'scale(1)'}, {transform:'scale(1.035)'}, {transform:'scale(1)'}], {duration: 280});
   }
   if (prefs.mode !== 'zen') {
     $('progress').style.transition = prefs.mode === 'time' ? 'none' : 'transform .17s var(--ease)';
@@ -138,6 +137,7 @@ function finish() {
   if (samples.length > 1 && ms - samples[samples.length - 1][0] < 120) samples.pop();
   samples.push([Math.max(1, ms), score.wpm]);
   state.phase = 'finished';
+  $('focus-view').hidden = true;
   state.finishedAt = performance.now();
   state.elapsed = ms;
   if (prefs.mode !== 'zen') {
@@ -182,7 +182,7 @@ function finish() {
   function count(now) {
     let done = true;
     values.forEach(([id, target, suffix], i) => {
-      const t = reduced.matches ? 1 : Math.max(0, Math.min(1, (now - start - 80 - i * 60) / 680));
+      const t = !motionAllowed() ? 1 : Math.max(0, Math.min(1, (now - start - 80 - i * 60) / 680));
       text(id, Math.round(target * (1 - (1 - t) ** 3)) + suffix);
       if (t < 1) done = false;
     });
@@ -190,7 +190,7 @@ function finish() {
   }
   count(start);
   chartData = samples;
-  drawChart(true);
+  $('breakdown').open = false;
   if (!settings.open) $('new-test').focus({preventScroll:true});
   const finishedRun = state;
   requestAnimationFrame(() => {

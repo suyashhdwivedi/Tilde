@@ -10,7 +10,7 @@ if ((config.url || config.publishableKey) && (!/^https:\/\/[a-z0-9]{20}\.supabas
     !/^sb_publishable_[a-zA-Z0-9_-]+$/.test(config.publishableKey))) throw Error('Use the Supabase project URL and a public sb_publishable_ key only.');
 const sdk = read('sdk.js');
 const html = read('index.html')
-  .replace('/* STYLE */', () => read('style.css') + '\n' + read('panels.css') + '\n' + read('adaptive.css') + '\n' + read('history.css') + '\n' + read('welcome.css') + '\n' + read('reading.css') + read('coach.css')+read('account.css'))
+  .replace('/* STYLE */', () => read('style.css') + '\n' + read('panels.css') + '\n' + read('adaptive.css') + '\n' + read('history.css') + '\n' + read('welcome.css') + '\n' + read('reading.css') + read('coach.css')+read('account.css')+read('display.css'))
   .replace('<!-- ACCOUNT -->',()=>read('account.html').replace('<!-- NOTICES -->',()=>require('./legal.cjs').dialogs))
   .replace('/* SCRIPT */', () => sdk + '\n' + ['app.js','stories.js','reading.js','downloads.js','passage.js','editor.js','scores.js','controls.js','history.js','coach.js','input.js'].map(read).join('\n\n'))
   .replace('/* ACCOUNT CODE */',()=>read('account.js')+'\n'+read('privacy-ui.js'))

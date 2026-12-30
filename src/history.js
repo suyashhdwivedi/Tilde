@@ -118,6 +118,32 @@ function restoreJournal() {
   } catch {}
   for (const row of rows) unsaved.set(row.summary.id, row);
 }
+// Read bounded batches on the welcome screen. Avoid a full sort and stop
+// immediately if practice starts. The original v1 store is keyed by UUID.
+async function latestSummary() {
+  restoreJournal();
+  let latest;
+  function consider(row) {
+    if (validSummary(row) && (!latest || row.date > latest.date)) latest = row;
+  }
+  for (const item of unsaved.values()) consider(item.summary);
+  try {
+    const db = await database();
+    let after;
+    while (onHome() && rememberPractice()) {
+      const rows = await new Promise((resolve,reject) => {
+        const store = db.transaction('lessons').objectStore('lessons');
+        const request = store.getAll(after, 128);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      for (const row of rows) consider(row);
+      if (rows.length < 128) break;
+      after = IDBKeyRange.lowerBound(rows.at(-1).id, true);
+    }
+  } catch { /* Local records may be unavailable. */ }
+  return latest;
+}
 async function allLessons() {
   restoreJournal();
   const pendingCopies = Array.from(unsaved.values());
@@ -143,9 +169,10 @@ const logTime = ms => {
   if (min < 60) return min + 'm ' + (seconds % 60) + 's';
   return Math.floor(min / 60) + 'h ' + (min % 60) + 'm';
 };
-const logDate = (date,full=false) => new Intl.DateTimeFormat(undefined,full ?
+const dateFormats = [false,true].map(full=>new Intl.DateTimeFormat(undefined,full ?
   {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'} :
-  {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(date);
+  {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}));
+const logDate = (date,full=false) => dateFormats[Number(full)].format(date);
 
 function drawTrend() {
   const items = log.visible.slice(0,20).reverse();
@@ -216,16 +243,18 @@ function filterLessons() {
   since.setHours(0,0,0,0);
   since.setDate(since.getDate() - days + 1);
   for (const btn of $('filter-modes').children) alt(btn, log.filter===btn.dataset.filter);
-  log.visible = log.all.filter(r=>(log.filter==='all'||r.mode===log.filter) && (!days||r.date>=since.getTime()));
+  const term=$('lesson-search').value.trim().toLowerCase();
+  log.visible = log.all.filter(r=>(log.filter==='all'||r.mode===log.filter) && (!days||r.date>=since.getTime()) &&
+    (!term || (r.mode+' '+lessonName(r)+' '+r.wpm+' wpm '+logDate(r.date)).toLowerCase().includes(term)));
   const n=log.visible.length;
   log.page=0;
-  $('log-filters').hidden=!log.all.length;
+  $('history-search').hidden=$('log-filters').hidden=!log.all.length;
   $('log-empty').hidden=!!n;
   $('log-data').hidden=$('log-export').hidden=!n;
   if (!n) {
     text('empty-title',log.all.length?'no matching lessons':'no lessons yet');
     text('empty-copy',log.all.length?'Try another mode or date range.':'Finish a test to see your speed, accuracy and practice time here.');
-    text('empty-action',log.all.length?'reset filters':state.phase==='paused'?'resume practice':'start typing');
+    text('empty-action',log.all.length?'reset filters':state?.phase==='paused'?'resume practice':'start typing');
     return;
   }
   const sum=field=>log.visible.reduce((a,row)=>a+row[field],0);
@@ -292,7 +321,7 @@ function backToList() {
 }
 function replay() {
   if (!log.active || !log.info) return;
-  if (state.phase==='paused' && !log.confirm) {
+  if (state?.phase==='paused' && !log.confirm) {
     log.confirm=true;
     text('lesson-warning','Starting this lesson will discard your paused test.');
     $('lesson-warning').hidden=$('keep-test').hidden=false;
@@ -307,6 +336,7 @@ function replay() {
   const {passages:source,books}=log.info;
   log.pointer=true;
   practice.close();
+  $('welcome').hidden=true; $('page').hidden=false; $('settings-start').hidden=true;
   reset({source,books});
 }
 function exportLessons() {
@@ -321,9 +351,12 @@ function exportLessons() {
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),10000);
 }
-function initHistory() {
-  $('insights').addEventListener('toggle',showInsights);
-  $('history-open').onclick=async event=>{
+async function openHistory(event) {
+    log.opener=event.currentTarget;
+    modalOrigin(practice,log.opener);
+    $('lesson-search').value='';
+    $('history-search').hidden=true;
+    $('history-loading').hidden=false;
     log.pointer=!!event.detail;
     closeCounts();
     pause();
@@ -340,8 +373,17 @@ function initHistory() {
     if(owner) scheduleSync();
     const rows=await allLessons();
     if (!practice.open || request!==log.request) return;
+    $('history-loading').hidden=true;
     log.all=rows;
     filterLessons();
+}
+function initHistory() {
+  $('insights').addEventListener('toggle',showInsights);
+  $('history-open').onclick=openHistory;
+  let searchTimer;
+  $('lesson-search').oninput=()=>{
+    clearTimeout(searchTimer);
+    searchTimer=setTimeout(()=>{if(practice.open)filterLessons()},100);
   };
   $('history-close').onclick=()=>practice.close();
   practice.addEventListener('click',event=>{if(event.target===practice)practice.close()});
@@ -350,18 +392,21 @@ function initHistory() {
   });
   practice.addEventListener('close',()=>{
     log.request++;
+    clearTimeout(searchTimer);
     log.info=log.active=log.row=null;
     insightsPending=false;
     log.all=log.visible=[];
     $('lesson-items').replaceChildren();
-    if (log.pointer) returnToTest();
+    if(onHome())log.opener?.focus({preventScroll:true});
+    else if (log.pointer) returnToTest();
     else $('history-open').focus({preventScroll:true});
   });
   for (const btn of $('filter-modes').children) btn.onclick=()=>{log.filter=btn.dataset.filter;filterLessons()};
   $('trend-type').onchange=()=>drawTrend();
   $('date-filter').onchange=filterLessons;
   $('empty-action').onclick=()=>{
-    if (!log.all.length) { log.pointer=true; practice.close();return; }
+    if (!log.all.length) { log.pointer=true; practice.close();if(onHome()) startPractice();return; }
+    $('lesson-search').value='';
     log.filter='all';$('date-filter').value='0';filterLessons();
     $('filter-modes').firstElementChild.focus({preventScroll:true});
   };

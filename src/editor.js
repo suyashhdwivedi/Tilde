@@ -94,7 +94,11 @@ function flushPaint() {
   state.reflow = state.changedRow = false;
   paintWord(w);
   placeCaret();
-  stats(elapsed());
+  // Word count, progress and errors are immediate. The speed meter has its own clock.
+  if (moved || isLast() || !w.target.startsWith(w.typed) || w.typed === w.target ||
+      state.lastMiss !== state.misses || state.wasComplete) stats(elapsed());
+  state.lastMiss = state.misses;
+  state.wasComplete = correctWord(w);
   if (submit && !w.target.startsWith(w.typed) && w.length <= size(w)) message = 'expected “' + w.target + '” · edit or press Enter';
   else if (w.length > size(w)) message = (w.length - w.target.length) + ' extra characters · all counted';
   feedback(message);
@@ -116,8 +120,6 @@ function commitWord() {
   state.selection = [0, 0];
   state.changedRow = true;
   state.dirtyWords.add(w);
-  const node = state.nodes.get(w.index);
-  if (ok && node) animate(node, [{transform: 'scale(1)'}, {transform: 'scale(1.035)', offset: .32}, {transform: 'scale(1)'}], {duration: 190});
   return ok ? '' : comparison(w);
 }
 function erase(action, range = selection()) {

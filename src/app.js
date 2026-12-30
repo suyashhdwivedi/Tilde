@@ -7,6 +7,7 @@ const track = $('progress').parentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const times = [15, 30, 60, 120], counts = [10, 25, 50, 100];
 const palettes = {
+  ink: ['high contrast', '#08090b'],
   paper: ['paper', '#f7f4ee'], blue: ['dusty blue', '#7e93a3'], rose: ['rose', '#c9a0a0'],
   charcoal: ['charcoal', '#2e2c28'], midnight: ['midnight', '#324d68'], mulberry: ['mulberry', '#673e55']
 };
@@ -47,6 +48,10 @@ const storage = {
 /* ACCOUNT CODE */
 const saved = storage.read('preferences');
 const prefs = {
+  motion: saved.motion !== false, stats: saved.stats !== false, focus: saved.focus === true,
+  size: choose(['small','normal','large','xl'], saved.size, 'normal'),
+  space: choose(['tight','normal','wide'], saved.space, 'normal'),
+  caret: choose(['bar','block','line'], saved.caret, 'bar'),
   theme: choose(Object.keys(palettes), saved.theme, 'paper'),
   mode: choose(modes, saved.mode, 'time'),
   time: choose(times, saved.time, 60), count: choose(counts, saved.count, 25),
@@ -70,7 +75,7 @@ function button(label, run) {
   return node;
 }
 function animate(node, frames, options) {
-  if (reduced.matches) return;
+  if (!motionAllowed()) return;
   return node.animate(frames, { easing: 'cubic-bezier(.2,.74,.24,1)', ...options });
 }
 

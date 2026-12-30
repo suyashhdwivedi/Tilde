@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#f7f4ee">
-  <meta name="application-name" content="~tilde 2.0">
+  <meta name="application-name" content="~tilde">
   <title>tilde typing</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f4ee'/%3E%3Cpath d='M10 36C24 8 40 56 54 28' stroke='%23c76f4a' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
@@ -17,7 +17,15 @@
 </head>
 <body>
   <main id="welcome" aria-labelledby="welcome-title">
-    <button id="sign-in" class="profile-link" aria-haspopup="dialog">Sign in</button>
+    <header class="home-head">
+      <span class="logo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 14C9 -1 15 25 22 10"/></svg>tilde</span>
+      <nav aria-label="Workspace">
+        <button id="home-progress" aria-haspopup="dialog" aria-label="Practice history"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6M12 7v5l3 2"/></svg><span>History</span></button>
+        <button id="tune-settings" aria-haspopup="dialog" aria-controls="settings" aria-label="Tune settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h4m4 0h8M4 17h9m4 0h3M8 7a2 2 0 1 1 4 0 2 2 0 1 1-4 0M13 17a2 2 0 1 1 4 0 2 2 0 1 1-4 0"/></svg><span>Settings</span></button>
+        <button id="quick-theme" aria-label="Switch theme" title="Switch theme"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></svg></button>
+        <button id="sign-in" class="profile-link" aria-haspopup="dialog">Sign in</button>
+      </nav>
+    </header>
     <div class="welcome-content">
       <div class="welcome-logo">
         <span class="sr">~tilde</span>
@@ -29,16 +37,27 @@
       <h1 id="welcome-title">Ready to practice?</h1>
       <div class="welcome-actions">
         <button id="start-practice" class="launch start">Start practicing<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v10H4m6-6-6 6 6 6"/></svg></button>
-        <button id="tune-settings" class="launch tune" aria-haspopup="dialog" aria-controls="settings">Tune settings<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.8 6.2-3-.8-2.6 4.3 2.2 2.1v.4l-2.2 2.1 2.6 4.3 3-.8.5.3.7 2.9h4.9l.7-2.9.5-.3 3 .8 2.5-4.3-2.2-2.1v-.4l2.2-2.1-2.5-4.3-3 .8-.5-.3-.7-2.9H10l-.7 2.9z"/><circle cx="12.4" cy="12" r="3"/></svg></button>
+        <button id="preset" aria-label="Choose practice mode" aria-controls="quick-modes" aria-expanded="false">
+          <span id="preset-label">60 seconds</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="quick-modes" role="group" aria-label="Practice mode" hidden>
+          <div>Time</div><div id="quick-times"></div>
+          <div>Words</div><div id="quick-words"></div>
+          <div id="quick-other"></div>
+        </div>
       </div>
+      <button id="recent-result" hidden aria-haspopup="dialog"></button>
+    </div>
+    <footer class="home-foot">
       <button id="manage-data" aria-haspopup="dialog">Session only · Privacy &amp; data</button>
       <!-- SITE LINKS -->
-    </div>
+    </footer>
   </main>
   <div class="page" id="page" hidden>
     <header>
-      <button class="logo" id="logo" aria-label="~tilde, new test" title="New test"><span class="sr">~</span><svg aria-hidden="true" viewBox="0 0 30 18"><path d="M2 11C10 -6 20 24 28 7"/></svg>tilde</button>
+      <button class="logo" id="logo" aria-label="~tilde, home" title="Home"><span class="sr">~</span><svg aria-hidden="true" viewBox="0 0 30 18"><path d="M2 11C10 -6 20 24 28 7"/></svg>tilde</button>
       <div class="tools">
+        <button id="focus-view" aria-pressed="false" title="Focus mode" aria-label="Focus mode"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M9 12h6"/></svg><span>Focus</span></button>
         <div class="palette" id="palette" role="group" aria-label="Choose theme"></div>
         <button id="history-open" class="history-trigger" aria-label="Practice history" title="Practice history" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9a9 9 0 1 1 .8 8M3 4v5h5M12 7v5l3 2"/></svg><span>history</span>
@@ -75,19 +94,20 @@
     </main>
     <footer id="dock">
       <nav id="modes" aria-label="Test mode">
+        <span class="timer-mark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6.5v6l4 2"/></svg></span>
         <button class="pill" data-time="15" aria-label="15 seconds">15</button>
         <button class="pill" data-time="30" aria-label="30 seconds">30</button>
         <button class="pill" data-time="60" aria-label="60 seconds">60</button>
         <button class="pill" data-time="120" aria-label="120 seconds">120</button>
-        <div class="chooser">
+        <span class="mode-line"></span><div class="chooser">
           <button class="pill" id="words" aria-controls="counts" aria-expanded="false">words</button>
           <div id="counts" class="choice-row" role="group" aria-label="Number of words" hidden></div>
         </div>
         <button class="pill" id="quote">quote</button>
         <button class="pill" id="zen" title="Untimed practice">zen</button>
+      <button id="restart" title="New passage · Shift + Enter" aria-label="New passage" aria-keyshortcuts="Shift+Enter"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
       </nav>
       <div class="keyboard" id="keyboard" role="group" aria-label="On-screen keyboard"></div>
-      <button id="restart" title="Start a new test" aria-keyshortcuts="Shift+Enter">restart<span class="keys-hint"> · shift + enter</span></button>
     </footer>
     <main id="results" hidden aria-label="Test results">
       <section class="score">
@@ -100,6 +120,15 @@
         <div class="score-grid">
           <div class="reveal"><strong id="final-wpm"></strong>wpm</div>
           <div class="reveal"><strong id="final-acc"></strong>accuracy</div>
+        </div>
+        <section id="coach" aria-label="Typing coach"></section>
+        <div class="actions reveal">
+          <button class="pill" id="new-test" aria-keyshortcuts="Shift+Enter"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1.3 6.5M3 3v5h5"/></svg>Next test</button>
+          <button class="pill" id="retry">Retry text</button>
+        </div>
+        <details id="breakdown">
+          <summary>Session details</summary>
+          <div class="score-grid secondary">
           <div class="reveal"><strong id="final-raw"></strong>raw wpm</div>
           <div class="reveal"><strong id="final-err"></strong>errors</div>
         </div>
@@ -107,15 +136,11 @@
           <figcaption>words per minute</figcaption>
           <svg id="chart" role="img" aria-label="Words per minute over time"></svg>
         </figure>
-        <section id="coach" aria-label="Typing coach"></section>
-        <div class="actions reveal">
-          <button class="pill" id="new-test" aria-keyshortcuts="Shift+Enter"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1.3 6.5M3 3v5h5"/></svg>restart</button>
-          <button class="pill" id="retry">retry text</button>
-        </div>
         <details class="review" id="review" hidden>
           <summary id="review-label">review mistakes</summary>
           <div id="comparisons"></div>
           <button id="more" hidden>show more</button>
+        </details>
         </details>
       </section>
     </main>
@@ -129,7 +154,11 @@
         <button class="icon" id="history-close" aria-label="Close practice history" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
       <p id="log-warning" role="status" hidden></p>
+      <div id="history-loading" role="status" hidden><span class="sr">Loading history</span><i></i><i></i><i></i></div>
       <section id="log-list" aria-label="Completed lessons">
+        <div id="history-search" hidden>
+          <label><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0"/></svg><input type="search" id="lesson-search" placeholder="Search mode, date or WPM" maxlength="72" autocomplete="off" aria-label="Search mode, date or WPM"></label>
+        </div>
         <div id="log-filters">
           <div id="filter-modes" class="choice-row" role="group" aria-label="Filter by mode">
             <button data-filter="all" aria-pressed="true">all</button>
@@ -213,17 +242,17 @@
   <dialog id="settings" aria-labelledby="settings-title">
     <div class="sheet">
       <div class="sheet-head">
-        <h1 id="settings-title">settings <small class="version">v2.0</small></h1>
+        <h1 id="settings-title">Settings <small class="version">v2.2</small></h1>
         <button class="icon" id="settings-close" aria-label="Close settings" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
       <button id="settings-account" class="profile-link" aria-haspopup="dialog">Account &amp; data</button>
       <div class="notice-links"><button data-read="privacy">Privacy policy</button><button data-read="terms">Terms of service</button></div>
       <div class="section">
-        <div class="section-title">theme <span id="theme-name"></span></div>
+        <div class="section-title">Theme <span id="theme-name"></span></div>
         <div id="themes" class="palette" role="group" aria-label="Choose theme"></div>
       </div>
       <div class="section">
-        <div class="section-title">test mode</div>
+        <div class="section-title">Test mode</div>
         <div class="choice-row" id="test-modes" role="group" aria-label="Test mode">
           <button data-mode="time">time</button>
           <button data-mode="words">words</button>
@@ -233,11 +262,21 @@
         <div class="choice-row" id="lengths" role="group"></div>
         <div class="description" id="details" hidden></div>
       </div>
+      <div class="section type-settings">
+        <div class="section-title">Typing display</div>
+        <div id="type-preview" aria-hidden="true">the quiet <b>r</b>iver<br>under the stars</div>
+        <label>Text size<select id="type-size"><option value="small">Small</option><option value="normal">Standard</option><option value="large">Large</option><option value="xl">Extra large</option></select></label>
+        <label>Line spacing<select id="line-space"><option value="tight">Compact</option><option value="normal">Standard</option><option value="wide">Relaxed</option></select></label>
+        <label>Caret<select id="caret-style"><option value="bar">Bar</option><option value="block">Block</option><option value="line">Underline</option></select></label>
+      </div>
       <div class="section switches">
-        <button role="switch" aria-checked="true" id="toggle-keyboard">virtual keyboard<span></span></button>
-        <button role="switch" aria-checked="false" id="toggle-sound">sound effects<span></span></button>
+        <button role="switch" aria-checked="true" id="toggle-motion">Motion<span></span></button>
+        <button role="switch" aria-checked="true" id="toggle-stats">Live statistics<span></span></button>
+        <button role="switch" aria-checked="false" id="toggle-focus">Focus mode<span></span></button>
+        <button role="switch" aria-checked="true" id="toggle-keyboard">Virtual keyboard<span></span></button>
+        <button role="switch" aria-checked="false" id="toggle-sound">Sound effects<span></span></button>
         <div class="library-setting">
-          <button role="switch" aria-checked="false" id="toggle-online" title="Download book chapters in the background. Guest history stays on this device." aria-describedby="online-hint privacy-hint">fetch new passages<span></span></button>
+          <button role="switch" aria-checked="false" id="toggle-online" title="Download book chapters in the background. Guest history stays on this device." aria-describedby="online-hint privacy-hint">Fetch new passages<span></span></button>
           <div id="online-hint">GitHub receives your IP to load Standard Ebooks. · <span id="book-status" role="status"></span></div>
           <div class="sr" id="privacy-hint">Downloads chapters while the app is open. Saved texts work offline. Guest history stays on this device.</div>
         </div>

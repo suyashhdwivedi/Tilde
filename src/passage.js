@@ -36,9 +36,10 @@ function reset({ repeat = false, opening = false, source = null, books = [] } = 
   appendPassage();
   $('focus-label').hidden = prefs.mode !== 'focus';
   $('results').hidden = true;
+  $('focus-view').hidden = false;
   $('test').hidden = $('dock').hidden = false;
   $('paused').hidden = true;
-  $('review').open = false;
+  $('review').open = $('breakdown').open = false;
   $('comparisons').replaceChildren();
   $('lines').replaceChildren();
   text('announcement', '');
@@ -69,7 +70,7 @@ function feedback(message) {
   text('feedback', message);
 }
 function measure() {
-  if (!state || state.phase === 'finished') return;
+  if (!state || onHome() || state.phase === 'finished') return;
   const sample = document.createElement('span');
   sample.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;top:0;left:0;';
   sample.textContent = 'm'.repeat(80);
@@ -140,7 +141,7 @@ function renderRows(instant = false) {
     const row = state.lines[k];
     const line = state.rendered.get(row.start) || document.createElement('div');
     line.className = 'line' + (row === reading ? ' reading' : '');
-    line.style.transform = 'translate3d(0,' + (k - top) * pitch + 'px,0)';
+    line.style.transform = 'translateY(' + (k - top) * pitch + 'px)';
     if (line.row !== row || instant) {
       const frag = document.createDocumentFragment();
       for (let j = row.start; j < row.end; j++) {
@@ -171,7 +172,7 @@ function placeCaret(instant = false) {
   const cursor = lettersOf(word.typed.slice(0, state.selection[1])).length;
   const x = (word.col + Math.min(cursor, size(word))) * cell;
   const y = state.offset * pitch;
-  const target = 'translate3d(' + x + 'px,' + y + 'px,0)';
+  const target = 'translate(' + x + 'px,' + y + 'px)';
   const caret = $('caret');
   const wrap = word.row.start !== state.cursorRow;
   const scroll = state.scroll;
@@ -181,13 +182,12 @@ function placeCaret(instant = false) {
     caret.style.transform = target;
     // Avoid a forced layout on every wrap. Restore the transition on the next move.
     if (instant) caret.style.transition = '';
-    if (wrap && !instant) {
-      const direction = Math.sign(word.row.start - state.cursorRow);
-      const offset = scroll ? scroll * pitch : -direction * pitch * .32;
+    if (wrap && scroll && !instant) {
+      // Follow the row at the same speed, without drifting sideways on the first letter.
       wrapAnimation = animate(caret, [
-        { translate: (-direction * cell * .25) + 'px ' + offset + 'px', opacity: .28 },
-        { translate: '0 0', opacity: 1 }
-      ], { duration: scroll ? 240 : 128, easing: 'cubic-bezier(.22,.7,.25,1)' });
+        { translate: '0 ' + scroll * pitch + 'px' },
+        { translate: '0 0' }
+      ], { duration: 135 });
     }
   } else {
     if (caret.style.transition) caret.style.transition = '';

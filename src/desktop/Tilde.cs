@@ -15,9 +15,9 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyDescription("~tilde typing practice")]
 [assembly: AssemblyCompany("Tilde")]
 [assembly: AssemblyProduct("~tilde")]
-[assembly: AssemblyVersion("2.1.0.0")]
-[assembly: AssemblyFileVersion("2.1.0.0")]
-[assembly: AssemblyInformationalVersion("2.1.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
+[assembly: AssemblyFileVersion("2.2.0.0")]
+[assembly: AssemblyInformationalVersion("2.2.0")]
 
 internal static class Program
 {
@@ -289,6 +289,7 @@ internal sealed class TildeWindow : Form
             case "charcoal": rgb=0x2e2c28;break;
             case "midnight": rgb=0x192430;break;
             case "mulberry": rgb=0x30212d;break;
+            case "ink": rgb=0x08090b;break;
             default: return;
         }
         Color bg = Color.FromArgb((rgb>>16)&255,(rgb>>8)&255,rgb&255);

@@ -27,7 +27,7 @@ Letter counts include corrected attempts and case errors. Skipped letters, extra
 - **Windows x64** — Open `Tilde.exe`. The app uses Microsoft Edge WebView2. The executable is unsigned. To check your download, compare the output of `Get-FileHash .\Tilde.exe -Algorithm SHA256` with [SHA256SUMS.txt](https://github.com/suyashhdwivedi/Tilde/releases/latest/download/SHA256SUMS.txt).
 - **Web** — [Practice in your browser](https://typetilde.pages.dev/).
 
-Choose **Start practicing** or press **Enter** on the welcome screen. The timer starts on your first keystroke. Open **Tune settings** to change the theme, keyboard, sound or background downloads.
+Choose **Start practicing** or press **Enter** on the welcome screen. The timer starts on your first keystroke. Choose a test with the arrow beside Start. Open **Settings** to preview palettes or adjust type size, spacing, caret, keyboard, live statistics, sound, motion and optional background downloads. Use Focus mode for a quieter practice screen. Select the logo to go home and resume later in the same session.
 
 | Mode | Practice |
 | --- | --- |
@@ -43,7 +43,7 @@ Use **Shift + Enter** for a fresh test. **Retry text** repeats the same passage.
 <details>
 <summary>Welcome screen in the Paper theme</summary>
 
-![Welcome screen with Start practicing and Tune settings](images/welcome.png)
+![Welcome screen with Start practicing and Settings](images/welcome.png)
 
 </details>
 

@@ -120,7 +120,7 @@ document.addEventListener('keydown', e => {
   const key = e.key;
   const target = document.activeElement;
   const onControl = target?.matches('button,summary,a[href]');
-  if (!state) {
+  if (!state || !$("welcome").hidden) {
     if (key === 'Enter' && !onControl && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
       e.preventDefault();
       startPractice();
@@ -257,4 +257,5 @@ initControls();
 initHistory();
 initReading();
 initAccount();
+initDisplay();
 })();

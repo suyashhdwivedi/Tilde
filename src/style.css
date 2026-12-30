@@ -1,4 +1,4 @@
-:root {
+:root,#type-preview[data-theme=paper] {
   --paper: #f7f4ee; --ink: #2b2b28; --muted: #6d6657; --upcoming: #8f8879;
   --accent: #c76f4a; --chosen: #8c3e1e; --error: #a63d34; --tint: #f1e3da;
   --rail: #e7e4de; --line: #ddd6c4; --tray: #efece7;
@@ -13,7 +13,7 @@
   --safe: max(5vw, env(safe-area-inset-left), env(safe-area-inset-right));
   color-scheme: light;
 }
-:root[data-theme=charcoal] {
+:is(:root,#type-preview)[data-theme=charcoal] {
   color-scheme: dark;
   --paper: #2e2c28; --ink: #f3eddf; --muted: #b0a695; --upcoming: #827c71;
   --accent: #e7ad77; --chosen: #f5c296; --error: #e18f7b; --tint: #473b30;
@@ -21,7 +21,7 @@
   --cap: #504b43; --rim: #3e3a34; --edge: #5e584c; --base: #211f1a;
   --legend: #d9d0bf; --pressed: #6a513d; --shade: #100c06;
 }
-:root[data-theme=midnight] {
+:is(:root,#type-preview)[data-theme=midnight] {
   color-scheme: dark;
   --paper:#192430; --ink:#e4edf3; --muted:#adbdcb; --upcoming:#74899e;
   --accent:#90bddb; --chosen:#b9dcf6; --error:#f39281; --tint:#2b4258;
@@ -29,14 +29,14 @@
   --cap:#394e61; --rim:#283c4f; --edge:#485e70; --base:#101a23;
   --legend:#d2dfeb; --pressed:#375875; --shade:#070e16;
 }
-:root[data-theme=blue] {
+:is(:root,#type-preview)[data-theme=blue] {
   --paper: #e4eaee; --ink: #283b49; --muted: #4f6374; --upcoming: #738394;
   --accent: #527fa2; --chosen: #2f526b; --error: #99453a; --tint: #d2e1ea;
   --rail: #cedae1; --line: #beced9; --tray: #dce3e8;
   --cap: #f7fafb; --rim: #d8e3eb; --edge: #c0ced7; --base: #a5b8c6;
   --legend: #50677a; --pressed: #b5cddf; --shade: #253a48;
 }
-:root[data-theme=mulberry] {
+:is(:root,#type-preview)[data-theme=mulberry] {
   color-scheme: dark;
   --paper:#30212d; --ink:#fae9e3; --muted:#ccb3bc; --upcoming:#9b7d8f;
   --accent:#e1a0ac; --chosen:#ffc9d0; --error:#ffac79; --tint:#503142;
@@ -44,7 +44,7 @@
   --cap:#594152; --rim:#422d3d; --edge:#6b4c61; --base:#21131e;
   --legend:#ebd5d7; --pressed:#754459; --shade:#170915;
 }
-:root[data-theme=rose] {
+:is(:root,#type-preview)[data-theme=rose] {
   --paper: #f3e6e5; --ink: #492f35; --muted: #77565b; --upcoming: #9d7880;
   --accent: #ae6275; --chosen: #79334b; --error: #9e3f2e; --tint: #edd2d6;
   --rail: #e6d2d3; --line: #dabfc2; --tray: #ecdcdd;
