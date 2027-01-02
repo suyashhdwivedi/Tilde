@@ -25,7 +25,7 @@ const {chromium}=require('playwright-core'), assert=require('node:assert/strict'
  };
  await typeAll(true);console.log(await content('#coach'));
  await p.screenshot({path:'outputs/result.png',fullPage:true});
- await click('.target-keys');await see('#focus-label');console.log(await passage());
+ await click('.letter-tools summary');await click('.letter-tools .target-keys');await see('#focus-label');console.log(await passage());
  await typeAll(false);await click('#new-test');assert.equal(await content('#counter'),'0/10');
  await p.reload();await click('#start-practice');await click('#history-open');await see('#log-data');assert.equal(await content('#lesson-total'),'2');
  await p.selectOption('#trend-type','accuracy');await click('#insights summary');

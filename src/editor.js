@@ -185,7 +185,7 @@ function insertText(data, range = selection()) {
       const pos = lettersOf(word.typed.slice(0, a)).length;
       const hadError = !word.target.startsWith(word.typed);
       wrong = key !== word.target[pos];
-      if (!state.run) observePair(word, pos, wrong);
+      observePair(word, pos, wrong);
       if (state.run?.kind !== 'custom') recordLetter(word.target[pos], wrong);
       state.hits++;
       if (wrong) state.misses++;

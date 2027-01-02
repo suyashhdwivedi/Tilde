@@ -48,11 +48,13 @@ function part(parent, tag, name, value='') {
 }
 function renderCoach(box, letters, history=false) {
   box.replaceChildren();
+  if(!history)renderPatterns(box);
+  const guided=!!box.querySelector('.pattern-block');
   const keys=priorities(letters);
   const head=part(box,'div','coach-head');
   const copy=part(head,'div','');
-  part(copy,'strong','',history?'letter accuracy':'typing coach');
-  const line=keys.length ? 'Focus on '+keys.map(k=>k.toUpperCase()).join(' · ') :
+  part(copy,'strong','',history||guided?'letter accuracy':'typing coach');
+  const line=keys.length ? (guided?'Missed letters · ':'Focus on ')+keys.map(k=>k.toUpperCase()).join(' · ') :
     Object.keys(letters).length ? 'Every attempted letter matched.' : 'No letter data yet. Complete a new lesson to see your map.';
   part(copy,'p','',line);
   if (!history && keys.length) {
@@ -63,7 +65,11 @@ function renderCoach(box, letters, history=false) {
       returnToTest(true);
     });
     practiceKeys.className='pill target-keys';
-    head.append(practiceKeys);
+    if(guided){
+      const options=part(head,'details','letter-tools');
+      part(options,'summary','','Letter drills');
+      options.append(practiceKeys);
+    }else head.append(practiceKeys);
   }
   if (!Object.keys(letters).length) return;
   const heat=part(box,'div','heat');

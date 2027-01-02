@@ -5,6 +5,7 @@
 .insight-grid {margin-top:16px;display:grid;grid-template-columns:2fr 3fr;gap:22px}
 #key-history .heat {margin-top:8px}
 #activity,#key-history {min-width:0}
+.letter-tools summary {cursor:pointer;color:var(--ink);padding:6px}
 .coach-head {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font:13px var(--sans)}
 .coach-head strong {color:var(--ink);font:700 14px var(--mono)}
 .coach-head p {margin:4px 0;color:var(--muted)}
@@ -30,3 +31,11 @@
  .heat-row button {min-height:23px;font-size:11px}
  .calendar {max-width:270px}
 }
+.pattern-block {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 16px;background:var(--tint);border-radius:15px;margin-bottom:16px}
+.pattern-copy {flex:1 1 270px;font:14px/1.45 var(--sans);min-width:0}
+.pattern-copy strong {color:var(--chosen);font:700 15px var(--mono)}
+.pattern-copy p {margin:5px 0 0;color:var(--ink)}
+.pattern-actions {display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
+.pattern-select {border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:20px;padding:6px 12px;font:13px var(--sans);max-width:100%}
+.pattern-actions>*:focus-visible {outline:2px solid var(--chosen);outline-offset:2px}
+@media(max-width:540px){.pattern-block{padding:12px}.pattern-actions{width:100%}.pattern-actions>*{flex:auto}}

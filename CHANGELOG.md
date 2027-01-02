@@ -1,3 +1,9 @@
+# 2.4.0
+
+- Practice one of 14 common letter pairs, capitals or punctuation. When there is too little evidence, try balanced practice.
+- Each topic has a practice passage and two separate checks. Choose another target at any time from the results.
+- New coaching counts stay local. Custom passages are excluded. Drills and checks do not affect personal records.
+
 # 2.3.0
 
 - Open **Practice studio** from home. Choose Exam answers, Work email, Code symbols or Weak pairs. Mix five drill options and save up to 12 named presets.

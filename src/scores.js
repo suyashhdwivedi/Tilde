@@ -176,7 +176,8 @@ function finish() {
   text('score-credit', readingCredit(state.books, current().group+1));
   if (run) text('record','practice only');
   $('retry').hidden = $('coach').hidden = run?.kind === 'custom';
-  $('new-test').lastChild.nodeValue = run && run.kind!=='retry' ? 'Practice studio' : 'Next test';
+  $('new-test').lastChild.nodeValue = run && !['retry','target','check'].includes(run.kind) ? 'Practice studio' : 'Next test';
+  completePatterns();
   if (!run) saveLesson(ms, score, samples);
   if (run?.kind==='custom') {
     $('review').hidden=true;

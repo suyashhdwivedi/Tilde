@@ -9,6 +9,11 @@ function appendPassage() {
   const g = state.groups.length;
   if (g === state.passages.length) extendReading();
   const group = { start: state.words.length, rows: null };
+  if(!state.run){
+    const id=fingerprint(state.passages[g]);
+    group.repeated=recently.has(id)||state.seenStarts.has(id);
+    state.seenStarts.add(id);
+  }
   for (const target of state.passages[g].split(' ')) {
     state.words.push({ target, typed: '', length: 0, group: g, index: state.words.length });
   }
@@ -32,7 +37,7 @@ function reset({ repeat = false, opening = false, source = null, books = [], run
   clearComposition();
   chartData = null;
   state = {
-    run, books: credits, reserved: new Set(run ? [] : passages.map(fingerprint)), nextPart: repeat ? state.nextPart : null, through: -1,
+    run, patterns:{}, seenStarts:new Set(), books: credits, reserved: new Set(run ? [] : passages.map(fingerprint)), nextPart: repeat ? state.nextPart : null, through: -1,
     phase: 'ready', words: [], index: 0, passages, groups: [], letters: {}, hits: 0, misses: 0, skipped: 0,
     elapsed: 0, started: 0, samples: [[0, 0]], sampleStep: 1000, nextSample: 1000,
     dirtyWords: new Set(), correct: 0, top: 0, cursorRow: 0, nodes: new Map(), rendered: new Map(), selection: [0, 0]

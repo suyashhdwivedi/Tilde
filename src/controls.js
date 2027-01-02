@@ -313,7 +313,7 @@ function initControls() {
   }
   for (const id of ['restart','new-test','retry']) {
     $(id).onclick = () => {
-      if(id==='new-test' && state.run && state.run.kind!=='retry'){
+      if(id==='new-test' && state.run && !['retry','target','check'].includes(state.run.kind)){
         $('logo').click();$('studio-open').click();return;
       }
       reset({repeat:id === 'retry'}); returnToTest();

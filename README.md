@@ -6,6 +6,10 @@ Practice typing with short stories and book excerpts. Pick a target, type at you
 
 This repository contains the Windows app and its shared typing interface. The [hosted version](https://typetilde.pages.dev/) is maintained separately.
 
+## Typing coach
+
+After a built-in lesson, review missed letter pairs, capitals or punctuation. Practice the suggested target or pick another, then try a fresh passage to see how you did. Coaching counts stay on this device. Custom passages are excluded.
+
 ## Accounts and privacy
 
 Guest practice starts in memory. Choose **Privacy & data** to remember practice or clear this profile. Google sign-in alone leaves sync off. Adults can enable sync separately on each device. This downloads cloud history and uploads new recorded lessons. Pausing cancels queued uploads. Lessons completed while paused stay local.

@@ -46,7 +46,7 @@ async function clearDevice(forget,deleted=false){
     del.onsuccess=resolve;del.onerror=reject;
     del.onblocked=()=>message('Close other Tilde tabs to finish clearing this history.');
   });
-  unsaved.clear();removeKeys(journalPrefix);localStorage.removeItem(profileKey('bests'));
+  unsaved.clear();removeKeys(journalPrefix);localStorage.removeItem(profileKey(coachKey));pending.delete(coachKey);localStorage.removeItem(profileKey('bests'));
   localStorage.removeItem(profileKey(memoryKey));
   if(forget){
     clearPassages();localStorage.removeItem(profileKey('preferences'));
@@ -101,7 +101,7 @@ async function exportProfile(cloud){
       for(const summary of await allLessons())lessons.push({summary,details:unsaved.get(summary.id)?.details||await loadRecords(db,'details',summary.id)});
     }else lessons.push(...unsaved.values());
     sendJSON({scope:'device',profile:owner||'guest',persistent:saved,preferences:prefs,bests:storage.read('bests'),
-      reading:storage.read(memoryKey),passages:storage.read(shelfKey),lessons});
+      coach:coachMemory(),reading:storage.read(memoryKey),passages:storage.read(shelfKey),lessons});
   }
 }
 function initPrivacy(){

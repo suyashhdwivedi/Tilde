@@ -11,9 +11,24 @@ const pairWords = {
 };
 const pairStats = new Map();
 function observePair(word, pos, wrong) {
-  if (!pos || state.run || prefs.mode==='focus' || pos>=word.target.length) return;
-  const pair=word.target.slice(pos-1,pos+1).toLowerCase();
-  if (pair.length!==2 || !Object.hasOwn(pairWords,pair)) return;
+  if ((state.run&&!['target','check'].includes(state.run.kind))||prefs.mode==='focus'||pos>=word.target.length) return;
+  if(state.groups?.[word.group]?.repeated)return;
+  const token=word.target[pos];
+  const pair=pos?word.target.slice(pos-1,pos+1).toLowerCase():'';
+  const special=/[A-Z]/.test(token)?'caps':/[.,!?;:']/.test(token)?'marks':null;
+  const known=Object.hasOwn(pairWords,pair);
+  if(!known&&!special)return;
+  const seen=word.observed??=new Set();
+  if(seen.has(pos))return;
+  seen.add(pos);
+  const tally=state.patterns??={};
+  for(const name of [special,known?pair:null]){
+    if(!name)continue;
+    const counts=tally[name]??=[0,0];
+    counts[0]++;
+    if(wrong)counts[1]++;
+  }
+  if(!known||state.run)return;
   const entry=pairStats.get(pair) || {tries:0,errors:0};
   entry.tries++;
   if(wrong)entry.errors++;
